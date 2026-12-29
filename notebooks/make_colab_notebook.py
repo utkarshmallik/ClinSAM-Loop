@@ -94,7 +94,8 @@ def run(cmd: str, cwd: Path | None = None, check: bool = True) -> int:
     print("$", cmd, flush=True)
     t0 = time.time()
     p = subprocess.Popen(["bash", "-c", cmd], cwd=cwd or (REPO if REPO.exists() else None),
-                         stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, bufsize=1)
+                         stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, bufsize=1,
+                         env={**os.environ, "PYTHONUNBUFFERED": "1"})  # show progress lines as they happen
     for line in p.stdout:
         print(line, end="", flush=True)
     p.wait()
