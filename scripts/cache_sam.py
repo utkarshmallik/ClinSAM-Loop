@@ -9,6 +9,7 @@
 
 Cache folders: <cache-root>/<backbone>/<dataset>/<image>.npz. Re-running skips cached images,
 so it is safe to restart after a Colab disconnect. A copy of each meta.json goes to results/cache/.
+CodeCarbon adds one row per run to <emissions-dir>/emissions.csv (default results/).
 """
 
 from __future__ import annotations
@@ -24,6 +25,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
 from clinsam.cache import cache_dataset  # noqa: E402
+from clinsam.carbon import track  # noqa: E402
 from clinsam.data import SegDataset  # noqa: E402
 from clinsam.sam2_wrapper import SamBoxSegmenter  # noqa: E402
 
@@ -60,12 +62,16 @@ def main() -> None:
     ap.add_argument("--overwrite", action="store_true")
     ap.add_argument("--results-dir", type=Path, default=ROOT / "results" / "cache")
     ap.add_argument("--device")
+    ap.add_argument("--emissions-dir", type=Path, default=ROOT / "results")
+    ap.add_argument("--no-carbon", action="store_true")
     args = ap.parse_args()
 
     cfg = yaml.safe_load(args.experiment.read_text())
-    seg = SamBoxSegmenter.from_config(cfg["backbone"], weights_dir=str(args.weights_dir), device=args.device)
-    run(cfg, seg, args.data_root, args.cache_root, args.datasets or cfg["datasets"], args.limit,
-        args.overwrite, args.results_dir)
+    datasets = args.datasets or cfg["datasets"]
+    with track(f"cache_{cfg['name']}_{'+'.join(d.replace('/', '_') for d in datasets)}",
+               output_dir=args.emissions_dir, enabled=not args.no_carbon):
+        seg = SamBoxSegmenter.from_config(cfg["backbone"], weights_dir=str(args.weights_dir), device=args.device)
+        run(cfg, seg, args.data_root, args.cache_root, datasets, args.limit, args.overwrite, args.results_dir)
 
 
 if __name__ == "__main__":

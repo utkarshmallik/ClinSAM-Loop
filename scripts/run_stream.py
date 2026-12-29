@@ -10,7 +10,8 @@
 Protocol: each image is scored BEFORE the learner sees its correction (prequential). After the
 stream the U-Net is frozen and scored on each external dataset. Outputs go to
 results/stream/<experiment>/<stream>/: per-image CSVs, summary.json, running_dice.png, alpha.png
-and examples.png. With compare_with in the experiment (reproduction), also vs_table1.csv.
+and examples.png. Finished seeds are saved as they end (seedN_summary.json), so a re-run after a
+Colab disconnect skips them (--no-resume redoes everything). With compare_with in the experiment (reproduction), also vs_table1.csv.
 CodeCarbon appends one row per stream to results/emissions.csv.
 """
 
@@ -48,6 +49,32 @@ def write_csv(rows: list[dict], path: Path) -> None:
             wr.writerow({k: (round(v, 6) if isinstance(v, float) else v) for k, v in r.items()})
 
 
+def read_csv_rows(path: Path) -> list[dict]:
+    def conv(v):
+        try:
+            return int(v)
+        except ValueError:
+            try:
+                return float(v)
+            except ValueError:
+                return v
+    with open(path, newline="") as f:
+        return [{k: conv(v) for k, v in r.items()} for r in csv.DictReader(f)]
+
+
+def save_masks(masks: dict, path: Path) -> None:
+    keys = list(masks)
+    arrays = {f"m{i}": masks[k][0] for i, k in enumerate(keys)}
+    meta = [[k[0], k[1], list(masks[k][1])] for k in keys]
+    np.savez_compressed(path, meta=np.array(json.dumps(meta)), **arrays)
+
+
+def load_masks(path: Path) -> dict:
+    with np.load(path) as z:
+        meta = json.loads(str(z["meta"]))
+        return {(ref, name): (z[f"m{i}"], tuple(hw)) for i, (ref, name, hw) in enumerate(meta)}
+
+
 def make_source(ref: str, data_root: Path, cache_root: Path, bb: str, limit: int | None = None,
                 check: bool = True) -> Source:
     src = Source(ref, SegDataset(data_root / ref), cache_root / bb / ref)
@@ -57,20 +84,21 @@ def make_source(ref: str, data_root: Path, cache_root: Path, bb: str, limit: int
 
 
 def pick_examples(rows, masks, sources, n_best=3, n_worst=1):
-    """Images where ours gained most over SAM, plus the biggest loss (honest view)."""
+    """Images where ours gained most over SAM-in-boxes, plus the biggest loss (honest view)."""
     by_ref = {s.ref: s for s in sources}
-    diff = sorted(rows, key=lambda r: r["ours_dice"] - r["sam_dice"])
-    chosen = diff[::-1][:n_best] + [r for r in diff[:n_worst] if r["ours_dice"] < r["sam_dice"]]
+    diff = sorted(rows, key=lambda r: r["gain_dice"])
+    chosen = diff[::-1][:n_best] + [r for r in diff[:n_worst] if r["gain_dice"] < 0]
     out = []
-    from clinsam.cache import load_entry
+    from clinsam.cache import box_mask, load_entry
     for r in chosen:
         src = by_ref[r["dataset"]]
         smp = next(s for s in src.ds.samples if s.name == r["name"])
         bits, hw = masks[(r["dataset"], r["name"])]
         ours = np.unpackbits(bits)[: hw[0] * hw[1]].reshape(hw)
+        e = load_entry(src.cache_dir, r["name"])
         out.append({"name": r["name"], "image": read_image(smp.image_path), "gt": read_mask(smp.mask_path),
-                    "sam": load_entry(src.cache_dir, r["name"])["sam_mask"], "ours": ours,
-                    "sam_dice": r["sam_dice"], "ours_dice": r["ours_dice"]})
+                    "sam": e["sam_mask"], "sambox": box_mask(e), "ours": ours,
+                    "sam_dice": r["sam_dice"], "sambox_dice": r["sambox_dice"], "ours_dice": r["ours_dice"]})
     return out
 
 
@@ -112,6 +140,18 @@ def run_one_stream(cfg, stream, args, lcfg, bb):
             print(f"[skip] optional external test {r}: not prepared")
     per_seed, per_seed_rows, first = {}, {}, None
     for seed in stream["seeds"]:
+        f_rows, f_sum, f_masks = (out_dir / f"seed{seed}_per_image.csv", out_dir / f"seed{seed}_summary.json",
+                                  out_dir / f"seed{seed}_masks.npz")
+        if args.resume and f_rows.exists() and f_sum.exists() and f_masks.exists():
+            done = json.loads(f_sum.read_text())
+            if done.get("limit") == args.limit and done.get("learner") == asdict(lcfg):
+                print(f"[resume] {cfg['name']}/{stream['name']} seed {seed}: already done, loading {f_sum.name}")
+                rows = read_csv_rows(f_rows)
+                per_seed[str(seed)] = done["summary"]
+                per_seed_rows[seed] = rows
+                if first is None:
+                    first = (seed, rows, load_masks(f_masks))
+                continue
         order_seed = seed if stream["order"] == "shuffle" else None
         order = build_order(sources, stream["order"], order_seed, limit=args.limit)
         for si, src in enumerate(sources):                  # only the images this run will use
@@ -119,7 +159,7 @@ def run_one_stream(cfg, stream, args, lcfg, bb):
         learner = OnlineLearner(lcfg, device=args.device, seed=seed)
         print(f"[stream] {cfg['name']}/{stream['name']} seed {seed}: {len(order)} images, order={stream['order']}")
         rows, masks = run_stream(learner, sources, order, log_every=args.log_every)
-        write_csv(rows, out_dir / f"seed{seed}_per_image.csv")
+        write_csv(rows, f_rows)
         summ = {"stream": summarise_run(rows), "datasets": stream["datasets"], "final_alpha": learner.current_alpha(),
                 "external": {}}
         for ext in externals:
@@ -127,12 +167,16 @@ def run_one_stream(cfg, stream, args, lcfg, bb):
             write_csv(erows, out_dir / f"seed{seed}_external_{ext.ref.replace('/', '_')}.csv")
             summ["external"][ext.ref] = summarise_run(erows)["all"]
             e = summ["external"][ext.ref]
-            print(f"  external {ext.ref}: Dice SAM {e['sam']['dice']['mean']:.4f}  ours {e['ours']['dice']['mean']:.4f}")
+            print(f"  external {ext.ref}: Dice SAM {e['sam']['dice']['mean']:.4f}  "
+                  f"SAM-in-boxes {e['sambox']['dice']['mean']:.4f}  ours {e['ours']['dice']['mean']:.4f}")
         a = summ["stream"]["all"]
-        print(f"  stream: Dice SAM {a['sam']['dice']['mean']:.4f}  ours {a['ours']['dice']['mean']:.4f}  "
+        print(f"  stream: Dice SAM {a['sam']['dice']['mean']:.4f}  SAM-in-boxes {a['sambox']['dice']['mean']:.4f}  "
+              f"ours {a['ours']['dice']['mean']:.4f}  (gain {a['gain_vs_sambox']['dice']['mean']:+.4f})  "
               f"U-Net alone {a['unet']['dice']['mean']:.4f}")
         per_seed[str(seed)] = summ
         per_seed_rows[seed] = rows
+        save_masks(masks, f_masks)
+        f_sum.write_text(json.dumps({"limit": args.limit, "learner": asdict(lcfg), "summary": summ}, indent=2))
         if first is None:
             first = (seed, rows, masks)
         if args.ckpt_dir:
@@ -141,15 +185,18 @@ def run_one_stream(cfg, stream, args, lcfg, bb):
             ck.mkdir(parents=True, exist_ok=True)
             torch.save(learner.state(), ck / f"seed{seed}.pt")
 
-    keys = [("stream", "all", who, m) for who in ("sam", "ours") for m in ("dice", "iou", "hd", "hd95")]
+    keys = [("stream", "all", who, m) for who in ("sam", "sambox", "ours") for m in ("dice", "iou", "hd", "hd95")]
+    keys.append(("stream", "all", "gain_vs_sambox", "dice"))
     summary = {
         "experiment": cfg["name"], "stream": stream["name"], "backbone": bb, "datasets": stream["datasets"],
         "order": stream["order"], "seeds": stream["seeds"], "limit": args.limit, "learner": asdict(lcfg),
         "protocol": "prequential: each image scored before learning from it; external tests with the U-Net frozen",
+        "baselines": {"sam": "SAM whole-image mask, as AuxOL Table I", "sambox": "SAM cut to its boxes = ours at "
+                      "alpha 1; gains (gain_vs_sambox) are measured against this"},
         "across_seeds": {"_".join(k[2:]): across_seeds(per_seed, k) for k in keys},
         "external_across_seeds": {
             ext.ref: {f"{who}_dice": across_seeds({s: v["external"] for s, v in per_seed.items()},
-                                                  (ext.ref, who, "dice")) for who in ("sam", "ours")}
+                                                  (ext.ref, who, "dice")) for who in ("sam", "sambox", "ours")}
             for ext in externals},
         "per_seed": per_seed,
     }
@@ -183,6 +230,8 @@ def main() -> None:
     ap.add_argument("--device")
     ap.add_argument("--deterministic", action="store_true", help="torch deterministic algorithms (warn only)")
     ap.add_argument("--no-carbon", action="store_true")
+    ap.add_argument("--no-resume", dest="resume", action="store_false",
+                    help="redo seeds that already finished (default: reuse them after a Colab disconnect)")
     ap.add_argument("--log-every", type=int, default=100)
     ap.add_argument("--learner-override", type=json.loads, default={},
                     help='JSON overrides, e.g. \'{"unet_base": 8}\'')

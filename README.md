@@ -35,7 +35,7 @@ pip install -r requirements-dev.txt
 python -m pytest
 ```
 
-GPU work (SAM 2, SAM-H, online learning) runs on Google Colab, not on a laptop. On Colab: `pip install -r requirements-gpu.txt`.
+GPU work (SAM 2, SAM-H, online learning) runs on Google Colab, not on a laptop. Open `notebooks/colab_run.ipynb` in Colab and run it top to bottom; it installs everything with one command: `SAM2_BUILD_CUDA=0 pip install -r requirements-gpu.txt` (the file is self-contained; `SAM2_BUILD_CUDA=0` skips an optional CUDA extension).
 
 ## SAM baseline (Epic 1)
 
@@ -69,7 +69,7 @@ Nothing is downloaded by our code. Download each dataset yourself into Google Dr
 
 | Dataset | Images | Sprint 1 role | Official source | Access | Put it in `raw/` as |
 |---|---|---|---|---|---|
-| Kvasir-SEG | 1,000 | stream (SAM 2) | https://datasets.simula.no/kvasir-seg/ · zip: https://datasets.simula.no/downloads/kvasir-seg.zip (~46 MB) | open download | `kvasir-seg/` (contains `Kvasir-SEG/images`, `Kvasir-SEG/masks`) |
+| Kvasir-SEG | 1,000 | stream (SAM 2) | https://datasets.simula.no/kvasir-seg/ · zip: https://datasets.simula.no/downloads/kvasir-seg.zip (~46 MB) | open download (on Colab, `wget` cannot verify the site's certificate chain: use `--no-check-certificate`, then check the size is 46,227,172 bytes) | `kvasir-seg/` (contains `Kvasir-SEG/images`, `Kvasir-SEG/masks`) |
 | PraNet polyp TestDataset | 798 (ClinicDB 62, ColonDB 380, ETIS 196, Kvasir 100, CVC-300 60) | AuxOL reproduction; its **62 CVC-ClinicDB images are the external test for the Kvasir stream** | https://github.com/DengPingFan/PraNet (README "TestDataset", Google Drive, 327 MB) | open (Google Drive) | `pranet/TestDataset/<part>/{images,masks}` |
 | ISIC 2018 Task 1, validation + test | 100 + 1,000 = 1,100 | stream (SAM 2) | https://challenge.isic-archive.com/data/#2018 | open, direct S3 zips, CC-0 | `isic2018/` (unzip the four zips below side by side) |
 | ISIC 2018 Task 1, training | 2,594 | **not used in Sprint 1** (10.4 GB) | same page | open | – |

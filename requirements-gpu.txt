@@ -1,7 +1,17 @@
-# Extra packages for the GPU runs on Colab (torch and torchvision come preinstalled there).
--r requirements.txt
-# The sam2 repo publishes its package as "SAM-2", so the name here must match it
-SAM-2 @ git+https://github.com/facebookresearch/sam2.git
-segment_anything @ git+https://github.com/facebookresearch/segment-anything.git
+# Everything for the GPU runs on Colab, in one file (no -r include, so a copy anywhere works):
+#     SAM2_BUILD_CUDA=0 pip install -r requirements-gpu.txt
+# torch and torchvision come preinstalled on Colab with CUDA; they are not pinned here.
+numpy>=1.24
+scipy>=1.10
+opencv-python-headless>=4.8
+Pillow>=10.0
+PyYAML>=6.0
+pandas>=2.0
+matplotlib>=3.7
+torch>=2.1
 huggingface_hub>=0.20
 codecarbon>=2.3
+gdown>=5.1
+# The sam2 repo's setup.py names its package "SAM-2" (checked 29 Dec 2026); "sam2" makes pip fail.
+SAM-2 @ git+https://github.com/facebookresearch/sam2.git
+segment_anything @ git+https://github.com/facebookresearch/segment-anything.git

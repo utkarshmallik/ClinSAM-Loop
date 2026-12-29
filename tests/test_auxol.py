@@ -22,7 +22,7 @@ from torch.nn import functional as F
 
 from clinsam.auxol import (LearnerConfig, OnlineLearner, PRESETS, dice_bce_loss, resolve_learner,
                            structure_loss, structure_loss_code)
-from clinsam.cache import cache_dataset, load_entry
+from clinsam.cache import box_mask, cache_dataset, load_entry
 from clinsam.carbon import track
 from clinsam.sam2_wrapper import SamBoxSegmenter
 from clinsam.stream import Source, build_order, evaluate_frozen, run_stream, summarise_run
@@ -263,7 +263,9 @@ def test_run_stream_and_external(tmp_path):
     lr = OnlineLearner(TINY, device="cpu")
     rows, masks = run_stream(lr, [src], build_order([src], "shuffle", 0), log_every=0)
     assert len(rows) == 6 and len(masks) == 6
-    assert {"sam_dice", "ours_dice", "ours_hd95", "unet_dice", "alpha", "loss"} <= set(rows[0])
+    assert {"sam_dice", "sambox_dice", "ours_dice", "ours_hd95", "unet_dice", "gain_dice", "alpha", "loss"} <= set(rows[0])
+    # alpha = 1 on the first image, so ours must equal SAM cut to its boxes exactly: zero gain
+    assert rows[0]["ours_dice"] == rows[0]["sambox_dice"] and rows[0]["gain_dice"] == 0
     e0 = load_entry(src.cache_dir, rows[0]["name"])
     assert rows[0]["alpha"] == 1.0 and rows[0]["n_boxes"] == len(e0["boxes"])
     s = summarise_run(rows)
@@ -284,11 +286,12 @@ def test_run_stream_script_end_to_end(tmp_path):
         "compare_with": {"toyA": {"sam_dsc": 90.0, "sam_hd": 10.0, "auxol_dsc": 93.0, "auxol_hd": 9.0}},
     }
     (tmp_path / "exp.yaml").write_text(yaml.safe_dump(exp))
-    r = subprocess.run([sys.executable, str(ROOT / "scripts" / "run_stream.py"), "--experiment", str(tmp_path / "exp.yaml"),
-                        "--data-root", str(tmp_path / "data"), "--cache-root", str(tmp_path / "cache"),
-                        "--results", str(tmp_path / "res"), "--ckpt-dir", str(tmp_path / "ck"), "--device", "cpu",
-                        "--learner-override", json.dumps({"unet_base": 8, "crop_size": 32, "batch_size": 4}),
-                        "--log-every", "0"], capture_output=True, text=True)
+    cmd = [sys.executable, str(ROOT / "scripts" / "run_stream.py"), "--experiment", str(tmp_path / "exp.yaml"),
+           "--data-root", str(tmp_path / "data"), "--cache-root", str(tmp_path / "cache"),
+           "--results", str(tmp_path / "res"), "--ckpt-dir", str(tmp_path / "ck"), "--device", "cpu",
+           "--learner-override", json.dumps({"unet_base": 8, "crop_size": 32, "batch_size": 4}),
+           "--log-every", "0"]
+    r = subprocess.run(cmd, capture_output=True, text=True)
     assert r.returncode == 0, r.stderr[-3000:]
     out = tmp_path / "res" / "stream" / "toy_exp" / "s1"
     for f in ("seed0_per_image.csv", "seed1_per_image.csv", "seed0_external_ext.csv", "summary.json",
@@ -296,7 +299,8 @@ def test_run_stream_script_end_to_end(tmp_path):
         assert (out / f).exists(), f
     summ = json.loads((out / "summary.json").read_text())
     assert summ["across_seeds"]["ours_dice"]["n_seeds"] == 2
-    assert set(summ["external_across_seeds"]["ext"]) == {"sam_dice", "ours_dice"}
+    assert set(summ["external_across_seeds"]["ext"]) == {"sam_dice", "sambox_dice", "ours_dice"}
+    assert "gain_vs_sambox_dice" in summ["across_seeds"] and "sambox_hd95" in summ["across_seeds"]
     assert summ["learner"]["unet_base"] == 8 and summ["learner"]["replacement"] == "fifo"
     assert "[skip] optional external test missing_ds" in r.stdout
     rep = tmp_path / "res" / "stream" / "toy_exp" / "rep"
@@ -305,6 +309,13 @@ def test_run_stream_script_end_to_end(tmp_path):
     assert row["part"] == "toyA" and float(row["auxol_dice_table1"]) == 93.0
     assert json.loads((rep / "summary.json").read_text())["per_seed"]["7"]["stream"]["per_dataset"]
     assert (tmp_path / "ck" / "toy_exp" / "s1" / "seed1.pt").exists()
+    # resume: a second run reuses the finished seeds and gives the same summary
+    before = json.loads((out / "summary.json").read_text())
+    r2 = subprocess.run(cmd, capture_output=True, text=True)
+    assert r2.returncode == 0, r2.stderr[-3000:]
+    assert r2.stdout.count("[resume]") == 3
+    after = json.loads((out / "summary.json").read_text())
+    assert after["across_seeds"] == before["across_seeds"] and (out / "examples.png").exists()
 
 
 def test_run_stream_script_limit_only_needs_those_images_cached(tmp_path):
@@ -365,8 +376,21 @@ def test_carbon_with_codecarbon(monkeypatch, tmp_path):
     monkeypatch.setitem(sys.modules, "codecarbon", fake)
     with track("proj", output_dir=tmp_path):
         pass
-    assert calls["started"] and calls["kw"]["project_name"] == "proj"
+    assert calls["started"] and calls["kw"]["project_name"] == "proj" and "save_to_file" not in calls["kw"]
     assert (tmp_path / "emissions.csv").exists()
     with track("proj2", output_dir=tmp_path, country_iso_code="IND"):
         pass
     assert calls["kw"]["country_iso_code"] == "IND"
+
+
+def test_box_mask_drops_sam_spill_outside_boxes():
+    hw = (30, 30)
+    logits = np.full(hw, -5.0, np.float32)
+    logits[5:25, 5:25] = 5.0                       # SAM's mask spills outside the box below
+    box = (10, 10, 20, 20)
+    entry = {"hw": hw, "boxes": [box], "logits": [logits[10:20, 10:20]], "sam_mask": (logits > 0).astype(np.uint8)}
+    m = box_mask(entry)
+    assert m.sum() == 100 and entry["sam_mask"].sum() == 400
+    img = np.zeros(hw + (3,), np.uint8)
+    out = OnlineLearner(TINY, device="cpu").process(img, entry, learn=False)   # alpha 1 = SAM only
+    assert np.array_equal(out["fused"], m)

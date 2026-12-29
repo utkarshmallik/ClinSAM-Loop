@@ -12,6 +12,8 @@ One ``<name>.npz`` per image holds:
 * ``logit_<i>`` float16 crop of box i's logits inside the box (what fusion and the U-Net use)
 * ``merged``   packed bits of SAM's whole-image mask (sum of per-box probabilities > 0.5, as AuxOL)
 
+``box_mask(entry)`` rebuilds "SAM cropped to its boxes" from the logit crops.
+
 ``meta.json`` in the cache folder records the backbone, the box rule, timing and versions.
 """
 
@@ -104,6 +106,19 @@ def load_entry(cache_dir: str | Path, name: str) -> dict:
             "logits": [z[f"logit_{i}"].astype(np.float32) for i in range(len(boxes))],
             "sam_mask": merged.astype(np.uint8),
         }
+
+
+def box_mask(entry: dict) -> np.ndarray:
+    """SAM's prediction cut to its boxes: each box's mask (prob > 0.5) inside that box only.
+
+    This is what the fused output becomes at alpha = 1, because fusion works on box crops and
+    pastes them back. ``sam_mask`` (AuxOL's "raw" SAM) can also spill outside the boxes. So gains
+    of the online learner are measured against this mask; ``sam_mask`` is kept for Table I.
+    """
+    out = np.zeros(entry["hw"], dtype=np.uint8)
+    for (x1, y1, x2, y2), lg in zip(entry["boxes"], entry["logits"]):
+        out[y1:y2, x1:x2] |= (lg > 0).astype(np.uint8)
+    return out
 
 
 def _versions() -> dict:

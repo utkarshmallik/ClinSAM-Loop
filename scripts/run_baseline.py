@@ -35,9 +35,13 @@ def run(cfg: dict, data_root: Path, cache_root: Path, datasets: list[str], out_d
         s = write_results(rows, out_dir, tag, extra={"experiment": cfg["name"], "backbone": name, "dataset": ref})
         m = s["metrics"]
         print(f"{ref}: n={s['n_images']}  Dice {m['dice']['mean']:.4f} ± {m['dice']['std']:.4f}  "
-              f"IoU {m['iou']['mean']:.4f}  HD {m['hd']['mean']:.2f}  HD95 {m['hd95']['mean']:.2f}")
+              f"IoU {m['iou']['mean']:.4f}  HD {m['hd']['mean']:.2f}  HD95 {m['hd95']['mean']:.2f}  "
+              f"| cropped to boxes: Dice {s['metrics_cropped_to_boxes']['dice']['mean']:.4f}")
+        mb = s["metrics_cropped_to_boxes"]
         table.append({"experiment": cfg["name"], "backbone": name, "dataset": ref, "n": s["n_images"],
                       **{f"{k}_{st}": round(m[k][st], 6) for k in ("dice", "iou", "hd", "hd95")
+                         for st in ("mean", "std")},
+                      **{f"box_{k}_{st}": round(mb[k][st], 6) for k in ("dice", "iou", "hd", "hd95")
                          for st in ("mean", "std")}})
     with open(out_dir / f"{cfg['name']}_table.csv", "w", newline="") as f:
         wr = csv.DictWriter(f, fieldnames=list(table[0]))

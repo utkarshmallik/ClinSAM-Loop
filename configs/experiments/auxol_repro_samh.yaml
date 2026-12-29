@@ -21,6 +21,8 @@ datasets:              # prepared folders, in stream order (one continuous strea
   - pranet_test/ETIS-LaribPolypDB
   - pranet_test/Kvasir
   - pranet_test/CVC-300
+carbon:
+  enabled: true
 learner:
   preset: auxol_code        # = official code: U-Net 17.3M random init, RGB + SAM mask (binary) at 128x128,
                             #   PIL RGBA resize, loss structure_code, AdamW 5e-4 / wd 5e-4, batch 32 FIFO,

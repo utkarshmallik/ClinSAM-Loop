@@ -1,8 +1,12 @@
 """The online stream and its evaluation (prequential protocol).
 
 Images arrive one at a time. Each image is scored **before** the learner sees its correction,
-then the learner learns from it. We record, per image: SAM alone, the U-Net alone and the fused
-ClinSAM-Loop output, each with Dice, IoU, HD and HD95. After the stream, the U-Net is frozen
+then the learner learns from it. We record, per image, Dice, IoU, HD and HD95 of:
+
+* ``sam``: SAM's whole-image mask, as AuxOL reports it (for the Table I comparison);
+* ``sambox``: SAM cut to its boxes. Our output equals this at alpha = 1, so **gains are measured
+  against it** (``gain_dice`` = ours - sambox). Otherwise part of a "gain" would only be the crop;
+* ``ours``: the fused ClinSAM-Loop output; plus the U-Net-alone Dice. After the stream, the U-Net is frozen
 and scored on an external dataset it has never seen. No updates happen there, and alpha stays
 fixed at its final value.
 """
@@ -16,11 +20,12 @@ from pathlib import Path
 import numpy as np
 
 from .auxol import OnlineLearner
-from .cache import cache_path, load_entry
+from .cache import box_mask, cache_path, load_entry
 from .data import SegDataset, stream_order
 from .metrics import all_metrics, dice, summarise
 
 METRICS = ("dice", "iou", "hd", "hd95")
+WHO = ("sam", "sambox", "ours")
 
 
 @dataclass
@@ -57,6 +62,14 @@ def _score(prefix: str, pred: np.ndarray, gt: np.ndarray) -> dict:
     return {f"{prefix}_{k}": v for k, v in all_metrics(pred, gt).items()}
 
 
+def _score_all(row: dict, entry: dict, out: dict, gt: np.ndarray) -> None:
+    row.update(_score("sam", entry["sam_mask"], gt))
+    row.update(_score("sambox", box_mask(entry), gt))
+    row.update(_score("ours", out["fused"], gt))
+    row["unet_dice"] = dice(out["unet"], gt)
+    row["gain_dice"] = row["ours_dice"] - row["sambox_dice"]
+
+
 def run_stream(learner: OnlineLearner, sources: list[Source], order: list[tuple[int, int]],
                keep_masks: bool = True, log_every: int = 100):
     """Run the prequential stream. Returns (rows, masks); masks[name] = (fused, unet) packed bits."""
@@ -70,16 +83,14 @@ def run_stream(learner: OnlineLearner, sources: list[Source], order: list[tuple[
         row = {"t": t, "dataset": src.ref, "name": s["name"], "n_boxes": len(e["boxes"]),
                "alpha": float(np.mean(out["alphas_used"])) if out["alphas_used"] else float("nan"),
                "loss": out["loss"]}
-        row.update(_score("sam", e["sam_mask"], s["mask"]))
-        row.update(_score("ours", out["fused"], s["mask"]))
-        row["unet_dice"] = dice(out["unet"], s["mask"])
+        _score_all(row, e, out, s["mask"])
         rows.append(row)
         if keep_masks:
             masks[(src.ref, s["name"])] = (np.packbits(out["fused"]), s["mask"].shape)
         if log_every and (t + 1) % log_every == 0:
-            run_sam = np.mean([r["sam_dice"] for r in rows])
+            run_box = np.mean([r["sambox_dice"] for r in rows])
             run_ours = np.mean([r["ours_dice"] for r in rows])
-            print(f"  {t + 1}/{len(order)}  running Dice SAM {run_sam:.4f}  ours {run_ours:.4f}  "
+            print(f"  {t + 1}/{len(order)}  running Dice SAM-in-boxes {run_box:.4f}  ours {run_ours:.4f}  "
                   f"alpha {learner.current_alpha():.2f}  ({time.time() - t0:.0f} s)")
     return rows, masks
 
@@ -94,21 +105,20 @@ def evaluate_frozen(learner: OnlineLearner, src: Source, limit: int | None = Non
         e = load_entry(src.cache_dir, s["name"])
         out = learner.process(s["image"], e, learn=False)
         row = {"dataset": src.ref, "name": s["name"], "n_boxes": len(e["boxes"]), "alpha": alpha}
-        row.update(_score("sam", e["sam_mask"], s["mask"]))
-        row.update(_score("ours", out["fused"], s["mask"]))
-        row["unet_dice"] = dice(out["unet"], s["mask"])
+        _score_all(row, e, out, s["mask"])
         rows.append(row)
     return rows
 
 
 def summarise_run(rows: list[dict]) -> dict:
-    """Mean ± std over images for SAM alone, ours and the U-Net alone, overall and per dataset."""
+    """Mean ± std over images for each prediction and the gain over SAM-in-boxes, overall and per dataset."""
     def block(rs):
         out = {}
-        for who in ("sam", "ours"):
+        for who in WHO:
             s = summarise(rs, keys=[f"{who}_{k}" for k in METRICS])
             out[who] = {k: s[f"{who}_{k}"] for k in METRICS}
         out["unet"] = {"dice": summarise(rs, keys=["unet_dice"])["unet_dice"]}
+        out["gain_vs_sambox"] = {"dice": summarise(rs, keys=["gain_dice"])["gain_dice"]}
         out["n_images"] = len(rs)
         return out
     res = {"all": block(rows)}

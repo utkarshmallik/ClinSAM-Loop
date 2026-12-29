@@ -169,6 +169,7 @@ def test_baseline_scores_and_files(tmp_path):
     s = write_results(rows, tmp_path / "res", "fake_toy")
     assert s["n_images"] == 4
     assert s["metrics"]["dice"]["mean"] == pytest.approx(np.mean([r["dice"] for r in rows]))
+    assert s["metrics_cropped_to_boxes"]["dice"]["mean"] == pytest.approx(np.mean([r["box_dice"] for r in rows]))
     with open(tmp_path / "res" / "fake_toy_per_image.csv") as f:
         assert len(list(csv.DictReader(f))) == 4
 

@@ -31,8 +31,8 @@ def track(project: str, output_dir: str | Path = "results", output_file: str = "
         yield None
         return
     Path(output_dir).mkdir(parents=True, exist_ok=True)
-    common = dict(project_name=project, output_dir=str(output_dir), output_file=output_file,
-                  save_to_file=True, log_level="error")
+    # CSV output is CodeCarbon's default; save_to_file is deprecated in CodeCarbon 3.x.
+    common = dict(project_name=project, output_dir=str(output_dir), output_file=output_file, log_level="error")
     if country_iso_code:
         tracker = codecarbon.OfflineEmissionsTracker(country_iso_code=country_iso_code, **common)
     else:
