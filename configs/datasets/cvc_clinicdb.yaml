@@ -1,7 +1,9 @@
 # CVC-ClinicDB: colon polyps, 31 sequences / 23 patients. External test for the Kvasir stream.
 name: cvc_clinicdb
 kind: cvc_clinicdb
-role: external_test     # for the kvasir stream
+role: optional_full_external_test   # Sprint 1 uses the 62 PraNet test images instead (pranet_test)
+enabled: false
+disabled_reason: not needed in Sprint 1; the PraNet TestDataset has 62 CVC-ClinicDB images
 raw_subdir: cvc-clinicdb  # folder with Original/ and "Ground Truth/" (TIFF), or images/ and masks/
 outputs:
   clinsam: cvc_clinicdb

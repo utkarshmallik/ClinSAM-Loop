@@ -22,23 +22,23 @@ Image counts are from the PraNet README. **Main comparison: Kvasir.** Success me
 
 Official code: https://github.com/qianxihaoyue/AuxOL (MIT licence, last commit 13 Apr 2025). It is linked from the project page https://sam-auxol.github.io/AuxOL/. We read `main.py`, `tool.py`, `metric.py`, `run.sh` and `Nets/Unet/` on 29 Dec 2026. The paper's `run.sh` SAM block runs `main.py` with `--model_name SAM --prompt bbox --four_channel 1 --nums 32 --dice_percent 1 --interval 1 --bilinear`.
 
-Where the code differs from the paper's text, the reproduction follows **the code**, because the code is what produced Table I.
+Where the code differs from the paper's text, the reproduction follows **the code**, because the code is what produced Table I. **Our main SAM 2 runs use the code's settings too** (`learner: auxol_code`, decided 29 Dec 2026). The paper-text column is kept as config options (`learner: auxol_paper`) for a later ablation. Our own runs report HD95 next to plain HD.
 
-| Setting | Paper text | Official code | Our main SAM 2 runs (CLAUDE.md) |
+| Setting | Paper text (`auxol_paper` option) | Official code (our default, `auxol_code`) | Our SAM 2 runs |
 |---|---|---|---|
-| Stream | "test set of each dataset" | **One stream over all 5 parts in order** ClinicDB → ColonDB → ETIS → Kvasir → CVC-300. U-Net and batch carry over between parts. Files sorted by name, no shuffling. | One dataset per stream, 3 shuffled orders |
-| Online-batch replacement | Replace the lowest-loss sample if the new loss is higher | **FIFO**: drop the oldest when full (k = 32) | Lowest-loss (paper) |
-| Loss | "e.g., Dice loss" | `structure_loss` = weighted BCE + weighted IoU (PraNet style), on the U-Net output alone | Dice + BCE |
-| Crop size | not stated | **128 × 128** | 256 × 256 |
-| 4th input channel | SAM's output | SAM mask **binarised at 0.5**, scaled to 0/255 | SAM probability map |
-| U-Net | U-Net, 17.3M, random init | milesial-style U-Net, `bilinear=True` (17.3M), random init | U-Net, random or ImageNet |
-| Optimiser | AdamW, lr 5e-4 | AdamW, lr 5e-4, **weight decay 5e-4** | AdamW, lr 5e-4 |
-| Steps per sample | one BP per sample | **one step per box** (crop) | 1 (configurable) |
-| Adaptive alpha | mean of best alpha over last K = 5 | grid 0.00–1.00 step 0.05, best by Dice vs ground-truth crop; SAM alone for the first 5 crops, then mean of previous 5 best alphas | same |
-| Boxes | b-box per object | tight box of each ground-truth connected component; components < 16 px wide or high are dropped | tight box per component |
-| Image input | – | RGB, no normalisation (`ToTensor` only) | – |
-| Dice | DSC | per image, full resolution, threshold 0.5, `(2I + 1)/(P + G + 1)`, mean over images | Dice, IoU, HD95 |
-| HD | HD | MONAI `compute_hausdorff_distance` (full HD, **not HD95**), clipped to the image diagonal | HD95 |
+| Stream | "test set of each dataset" | **One stream over all 5 parts in order** ClinicDB → ColonDB → ETIS → Kvasir → CVC-300. U-Net and batch carry over between parts. Files sorted by name, no shuffling. | One dataset per stream, 3 shuffled orders (seeds 0, 1, 2) |
+| Online-batch replacement | Replace the lowest-loss sample if the new loss is higher | **FIFO**: drop the oldest when full (k = 32) | code |
+| Loss | "e.g., Dice loss" | `structure_loss` = weighted BCE + weighted IoU (PraNet style), on the U-Net output alone | code |
+| Crop size | not stated (our paper option: 256) | **128 × 128** | code |
+| 4th input channel | SAM's output (our paper option: probability map) | SAM mask **binarised at 0.5**, scaled to 0/255 | code |
+| U-Net | U-Net, 17.3M, random init | milesial-style U-Net, `bilinear=True` (17.3M), random init | code; ImageNet encoder optional |
+| Optimiser | AdamW, lr 5e-4 | AdamW, lr 5e-4, **weight decay 5e-4** | code |
+| Steps per sample | one BP per sample | **one step per box** (crop) | code |
+| Adaptive alpha | mean of best alpha over last K = 5 | grid 0.00–1.00 step 0.05, best by Dice vs ground-truth crop; SAM alone for the first 5 crops, then mean of previous 5 best alphas | code |
+| Boxes | b-box per object | tight box of each ground-truth connected component; components < 16 px wide or high are dropped | code |
+| Image input | – | RGB, no normalisation (`ToTensor` only) | code |
+| Dice / IoU | DSC | per image, full resolution, threshold 0.5, `(2I + 1)/(P + G + 1)`, mean over images | code; IoU the same way |
+| HD | HD | MONAI `compute_hausdorff_distance` (full HD, **not HD95**), clipped to the image diagonal | plain HD as in the code **and** HD95 |
 | Seed | – | 1234, deterministic algorithms on | 0, 1, 2 |
 
 Prediction is prequential in the code. The current crop's U-Net output comes from the same forward pass as the loss, before `optimizer.step()`, and alpha uses only previous samples. So each image is scored before the model learns from it.

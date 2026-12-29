@@ -50,6 +50,11 @@ SPECS: dict[str, list[Spec]] = {
     "generic": [Spec("**/images/*", "**/masks/*")],
 }
 
+# Kinds that combine several splits into one prepared folder.
+UNIONS: dict[str, list[str]] = {
+    "isic2018_valtest": ["isic2018_val", "isic2018_test"],   # Sprint 1 ISIC stream (100 + 1,000)
+}
+
 PRANET_PARTS = ["CVC-ClinicDB", "CVC-ColonDB", "ETIS-LaribPolypDB", "Kvasir", "CVC-300"]
 
 
@@ -102,12 +107,21 @@ def prepare(src: str | Path, out: str | Path, kind: str, fmt: str = "clinsam",
             expected_count: int | None = None, overwrite: bool = False,
             dataset_name: str | None = None) -> dict:
     """Convert one dataset. Returns the summary dict (also written to ``out/summary.json``)."""
-    if kind not in SPECS:
-        raise ValueError(f"unknown dataset kind '{kind}', choose from {sorted(SPECS)}")
+    if kind not in SPECS and kind not in UNIONS:
+        raise ValueError(f"unknown dataset kind '{kind}', choose from {sorted(SPECS) + sorted(UNIONS)}")
     if fmt not in ("clinsam", "auxol"):
         raise ValueError("fmt must be 'clinsam' or 'auxol'")
     out = Path(out)
-    pairs = find_pairs(src, SPECS[kind])
+    if kind in UNIONS:
+        pairs = []
+        for sub in UNIONS[kind]:
+            pairs += find_pairs(src, SPECS[sub])
+        names = [n for n, _, _ in pairs]
+        if len(names) != len(set(names)):
+            raise ValueError(f"{kind}: the same file name appears in more than one split")
+        pairs.sort(key=lambda x: x[0])
+    else:
+        pairs = find_pairs(src, SPECS[kind])
     _prepare_out(out, overwrite)
 
     warnings: list[str] = []

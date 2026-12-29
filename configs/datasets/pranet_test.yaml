@@ -1,7 +1,7 @@
 # PraNet polyp TestDataset: the split AuxOL Table I uses. Needed for the SAM-H reproduction.
 name: pranet_test
 kind: pranet
-role: reproduction
+role: reproduction + external test  # CVC-ClinicDB part = external test for the Kvasir SAM 2 stream
 raw_subdir: pranet/TestDataset   # unzip TestDataset.zip into raw/pranet/
 parts: [CVC-ClinicDB, CVC-ColonDB, ETIS-LaribPolypDB, Kvasir, CVC-300]   # AuxOL stream order (run.sh)
 outputs:

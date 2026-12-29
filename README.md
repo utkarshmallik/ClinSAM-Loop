@@ -41,23 +41,26 @@ GPU work (SAM 2, SAM-H, online learning) runs on Google Colab, not on a laptop.
 
 Nothing is downloaded by our code. Download each dataset yourself into Google Drive under `MyDrive/clinsam/raw/`, unzip it there, then run `scripts/prepare_data.py`. Sources below were checked on 29 Dec 2026.
 
-| Dataset | Images | Role | Official source | Access | Put it in `raw/` as |
+**Sprint 1 uses three downloads:** Kvasir-SEG, the PraNet polyp TestDataset and the ISIC 2018 Task 1 validation + test sets. Together they come to about 2.8 GB.
+
+| Dataset | Images | Sprint 1 role | Official source | Access | Put it in `raw/` as |
 |---|---|---|---|---|---|
 | Kvasir-SEG | 1,000 | stream (SAM 2) | https://datasets.simula.no/kvasir-seg/ · zip: https://datasets.simula.no/downloads/kvasir-seg.zip (~46 MB) | open download | `kvasir-seg/` (contains `Kvasir-SEG/images`, `Kvasir-SEG/masks`) |
-| CVC-ClinicDB | 612 | external test for Kvasir | https://polyp.grand-challenge.org/CVCClinicDB/ | **manual**: follow the official page; terms not confirmed yet | `cvc-clinicdb/` (with `Original/` + `Ground Truth/`, or `images/` + `masks/`) |
-| ISIC 2018 Task 1 | 2,594 train / 100 val / 1,000 test | stream (SAM 2) | https://challenge.isic-archive.com/data/#2018 | open, direct S3 zips, CC-0 | `isic2018/` (unzip the input and ground-truth zips side by side) |
-| PH2 | 200 | external test for ISIC | official page moved: the old link https://www.fc.up.pt/addi/ph2%20database.html returns 404 | **manual**: find the current official page or ask the authors; don't use an unchecked mirror | `ph2/` (folders `IMDxxx/IMDxxx_Dermoscopic_Image/`, `IMDxxx/IMDxxx_lesion/`) |
-| PraNet polyp TestDataset | 798 (Kvasir 100, ClinicDB 62, ColonDB 380, ETIS 196, CVC-300 60) | AuxOL reproduction | https://github.com/DengPingFan/PraNet (README "TestDataset", Google Drive, 327 MB) | open (Google Drive) | `pranet/TestDataset/<part>/{images,masks}` |
+| PraNet polyp TestDataset | 798 (ClinicDB 62, ColonDB 380, ETIS 196, Kvasir 100, CVC-300 60) | AuxOL reproduction; its **62 CVC-ClinicDB images are the external test for the Kvasir stream** | https://github.com/DengPingFan/PraNet (README "TestDataset", Google Drive, 327 MB) | open (Google Drive) | `pranet/TestDataset/<part>/{images,masks}` |
+| ISIC 2018 Task 1, validation + test | 100 + 1,000 = 1,100 | stream (SAM 2) | https://challenge.isic-archive.com/data/#2018 | open, direct S3 zips, CC-0 | `isic2018/` (unzip the four zips below side by side) |
+| ISIC 2018 Task 1, training | 2,594 | **not used in Sprint 1** (10.4 GB) | same page | open | – |
+| CVC-ClinicDB, full | 612 | not needed in Sprint 1 (optional later) | https://polyp.grand-challenge.org/CVCClinicDB/ | manual; terms not confirmed | `cvc-clinicdb/` |
+| PH2 | 200 | **moved to Sprint 2** (external test for ISIC) | official ADDI page offline: every https://www.fc.up.pt/addi/ page returns 404 (checked 29 Dec 2026); only unofficial mirrors found | – | `ph2/` (folders `IMDxxx/IMDxxx_Dermoscopic_Image/`, `IMDxxx/IMDxxx_lesion/`) |
 
-ISIC 2018 zip URLs (from the challenge page):
-- `https://isic-archive.s3.amazonaws.com/challenges/2018/ISIC2018_Task1-2_Training_Input.zip` (10.4 GB)
-- `https://isic-archive.s3.amazonaws.com/challenges/2018/ISIC2018_Task1_Training_GroundTruth.zip` (26 MB)
+ISIC 2018 zip URLs for Sprint 1 (from the challenge page):
 - `https://isic-archive.s3.amazonaws.com/challenges/2018/ISIC2018_Task1-2_Validation_Input.zip` (228 MB)
 - `https://isic-archive.s3.amazonaws.com/challenges/2018/ISIC2018_Task1_Validation_GroundTruth.zip` (742 KB)
 - `https://isic-archive.s3.amazonaws.com/challenges/2018/ISIC2018_Task1-2_Test_Input.zip` (2.2 GB)
 - `https://isic-archive.s3.amazonaws.com/challenges/2018/ISIC2018_Task1_Test_GroundTruth.zip` (9 MB)
 
-> **Drive space:** a free Google Drive has 15 GB. The ISIC training input alone is 10.4 GB. Start with Kvasir-SEG and the PraNet TestDataset, and add ISIC test/val before ISIC train.
+> **ISIC split choice:** Sprint 1 streams the ISIC 2018 **validation + test** images (1,100). They have public ground truth and fit a free 15 GB Google Drive. The training input alone is 10.4 GB. Because SAM 2 is frozen and the U-Net learns online, no training split is needed. With PH2 moved to Sprint 2, the ISIC stream has no external test in Sprint 1.
+
+> **CVC-ClinicDB:** the 62 test images in the PraNet TestDataset are the Kvasir stream's external test in Sprint 1, so no separate CVC-ClinicDB download is needed. They are frames from colonoscopy videos, so neighbouring frames look alike and 62 frames count for less than 62 independent images. Treat the external-test number as indicative.
 
 Model weights (downloaded on Colab, not stored in git):
 - SAM-H for the reproduction: `sam_vit_h_4b8939.pth` from https://dl.fbaipublicfiles.com/segment_anything/sam_vit_h_4b8939.pth (~2.4 GB)
@@ -66,7 +69,7 @@ Model weights (downloaded on Colab, not stored in git):
 ## Preparing the data
 
 ```bash
-# all datasets whose raw folder exists (others are skipped with a message)
+# all Sprint 1 datasets whose raw folder exists (disabled or missing ones are skipped with a message)
 python scripts/prepare_data.py --all \
     --raw-root /content/drive/MyDrive/clinsam/raw \
     --data-root /content/drive/MyDrive/clinsam/data \

@@ -51,7 +51,7 @@ clinsam-loop/
 
 ### Data (Epic 1)
 - Datasets: **Kvasir-SEG** (1,000 polyp images), **CVC-ClinicDB** (612), **ISIC 2018 Task 1** (2,594 train / 100 val / 1,000 test), **PH2** (200).
-- Sprint 1 streams: Kvasir-SEG (external test: CVC-ClinicDB) and ISIC 2018 (external test: PH2). If time is short, finish Kvasir-SEG fully first.
+- Sprint 1 streams: Kvasir-SEG (external test: the 62 CVC-ClinicDB images in the PraNet TestDataset) and ISIC 2018 Task 1 **validation + test** (1,100 images; the 10.4 GB training set is not used in Sprint 1). PH2 moves to Sprint 2: its official page (ADDI, fc.up.pt) is offline and only unofficial mirrors exist. So the ISIC stream has no external test in Sprint 1. If time is short, finish Kvasir-SEG fully first.
 - Write `scripts/prepare_data.py` that takes datasets already downloaded into a Google Drive folder and converts them to one layout: `images/*.png|jpg`, `masks/*.png` with values 0/1. Threshold masks at 128 (Kvasir masks are JPEG-compressed). Verify official download sources yourself; don't guess URLs. Where a dataset needs a manual download (form or request), say so in the README.
 - Box prompt = tight bounding box of each connected component of the mask (one box per object; some Kvasir images have several polyps). Also support optional box jitter (AuxOL Sec. IV-F) for later.
 
@@ -63,14 +63,17 @@ clinsam-loop/
 ### SAM 2 (Epic 1 baseline)
 - Use the official `facebookresearch/sam2` package and `SAM2ImagePredictor.from_pretrained("facebook/sam2.1-hiera-small")` (tiny is fine if Colab memory is tight). Box prompt, `multimask_output=False`, keep **logits**.
 - SAM 2 is **frozen**. Run it once per image and cache logits (`cache.py`), so online-learning experiments are fast and repeatable.
-- Baseline result = SAM 2 alone on every dataset: mean ± std of Dice, IoU, HD95.
+- Baseline result = SAM 2 alone on every dataset: mean ± std of Dice, IoU, plain HD (as AuxOL reports it) and HD95.
 
-### Online learner (Epic 2) — follows AuxOL Sec. III
-- Auxiliary model: U-Net, input = image crop inside the box resized to 256×256. With box prompts, also concatenate SAM 2's probability map as a 4th channel (AuxOL Sec. III-C.2). Start from random init or an ImageNet encoder; make it a config option.
+### Online learner (Epic 2) — follows the official AuxOL code (decided 29 Dec 2026)
+Default settings = the official AuxOL code's (`learner: auxol_code`), because that code produced Table I. The paper-text variant stays available as config options for a later ablation (`learner: auxol_paper`). Differences: `docs/reproduction_plan.md`.
+- Auxiliary model: U-Net (milesial-style, bilinear, 17.3M), input = image crop inside the box resized to **128×128**, plus SAM 2's mask **binarised at 0.5** as a 4th channel (AuxOL Sec. III-C.2). Paper option: 256×256 and the probability map. Random init by default; ImageNet encoder is a config option.
 - Fusion: `y = sigmoid(alpha * s + (1 - alpha) * u)` on logits.
 - Adaptive alpha: after each correction, grid-search alpha in [0, 1] (step 0.05) for the best Dice against the correction; use the mean of the last K=5 optimal alphas for the next image. Start at alpha≈1.
 - Correction = ground-truth mask (simulated clinician), as in AuxOL Sec. IV-A. Imperfect/click corrections are Sprint 3.
-- Online batch: size k=32; when full, replace the lowest-loss sample if the new sample's loss is higher. Loss: Dice + BCE. Optimiser: AdamW, lr 5e-4. Steps per new sample: configurable, default 1 — check the official AuxOL code (https://sam-auxol.github.io/AuxOL/) and match it if it says otherwise.
+- Online batch: size k=32; when full, **drop the oldest** sample (FIFO, as in the code). Paper option: replace the lowest-loss sample if the new loss is higher. Loss: **weighted BCE + weighted IoU** (`structure_loss`, as in the code); paper option: Dice + BCE. Optimiser: AdamW, lr 5e-4, weight decay 5e-4. One step per box.
+- Boxes: drop ground-truth components smaller than 16 px in width or height (as in the code).
+- Metrics: Dice and IoU (threshold 0.5, smoothing 1, per image), plain HD clipped to the image diagonal (comparable with AuxOL), and HD95 alongside it.
 - **Evaluation protocol (prequential):** score each image **before** the model learns from it. Report the running mean Dice over the stream and the final mean, compared with SAM 2 alone. Run 3 random stream orders (seeds 0, 1, 2) and report mean ± std. After the stream, freeze the U-Net and evaluate on the external dataset.
 - Plots: running Dice vs image index (SAM 2 alone vs ClinSAM-Loop), alpha over time, example images (image, ground truth, SAM 2, ours).
 

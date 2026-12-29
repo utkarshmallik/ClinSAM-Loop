@@ -12,7 +12,7 @@ import yaml
 
 from clinsam.data import (SegDataset, binarize_mask, boxes_from_mask, crop, jitter_box, paste_crop,
                           read_image, read_mask, resize_crop, stream_order, subset_by_names)
-from clinsam.prepare import find_pairs, prepare, prepare_pranet, SPECS
+from clinsam.prepare import find_pairs, prepare, prepare_pranet, SPECS, UNIONS
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -229,6 +229,21 @@ def test_prepare_isic_strips_segmentation_suffix(tmp_path):
     assert prepare(raw, tmp_path / "out_test", kind="isic2018_test")["count"] == 1
 
 
+def test_prepare_isic_valtest_union(tmp_path):
+    """Sprint 1 ISIC stream = validation + test split in one folder; train is ignored."""
+    rng = np.random.default_rng(7)
+    raw = tmp_path / "raw"
+    for split, ids in (("Validation", (1, 2)), ("Test", (5, 6, 7)), ("Training", (9,))):
+        inp = "ISIC2018_Task1-2_%s_Input" % split
+        gt = "ISIC2018_Task1_%s_GroundTruth" % split
+        for i in ids:
+            write_rgb(raw / inp / f"ISIC_{i:07d}.jpg", rand_img(rng))
+            write_gray(raw / gt / f"ISIC_{i:07d}_segmentation.png", two_blob_mask() * 255)
+    s = prepare(raw, tmp_path / "out", kind="isic2018_valtest", expected_count=5)
+    assert s["count"] == 5 and s["warnings"] == []
+    assert SegDataset(tmp_path / "out").names() == [f"ISIC_{i:07d}" for i in (1, 2, 5, 6, 7)]
+
+
 def test_prepare_ph2_nested_bmp(tmp_path):
     rng = np.random.default_rng(4)
     for name in ("IMD002", "IMD003"):
@@ -292,13 +307,16 @@ def test_prepare_pranet_missing_part(tmp_path):
 
 def test_all_dataset_configs_are_valid():
     cfgs = sorted((ROOT / "configs" / "datasets").glob("*.yaml"))
-    assert len(cfgs) == 7
-    kinds = set(SPECS) | {"pranet"}
+    assert len(cfgs) == 6
+    kinds = set(SPECS) | set(UNIONS) | {"pranet"}
     for c in cfgs:
         cfg = yaml.safe_load(c.read_text())
         assert {"name", "kind", "raw_subdir", "outputs", "expected_count", "source"} <= set(cfg), c.name
         assert cfg["kind"] in kinds, c.name
         assert set(cfg["outputs"]) <= {"clinsam", "auxol"}, c.name
+    enabled = {yaml.safe_load(c.read_text())["name"] for c in cfgs
+               if yaml.safe_load(c.read_text()).get("enabled", True)}
+    assert enabled == {"kvasir", "pranet_test", "isic2018_valtest"}   # Sprint 1 data
     pr = yaml.safe_load((ROOT / "configs" / "datasets" / "pranet_test.yaml").read_text())
     assert pr["expected_count"]["Kvasir"] == 100
     assert pr["parts"] == ["CVC-ClinicDB", "CVC-ColonDB", "ETIS-LaribPolypDB", "Kvasir", "CVC-300"]
@@ -325,3 +343,16 @@ def test_prepare_script_with_config(tmp_path):
     assert "expected 1000 samples, prepared 3" in r.stdout
     assert json.loads((tmp_path / "results" / "kvasir_clinsam.json").read_text())["count"] == 3
     assert len(SegDataset(tmp_path / "data" / "kvasir")) == 3
+
+
+def test_prepare_script_all_skips_disabled_and_missing(tmp_path):
+    import subprocess
+    import sys
+    fake_kvasir(tmp_path / "raw" / "kvasir-seg", n=2)
+    r = subprocess.run([sys.executable, str(ROOT / "scripts" / "prepare_data.py"), "--all",
+                        "--raw-root", str(tmp_path / "raw"), "--data-root", str(tmp_path / "data")],
+                       capture_output=True, text=True)
+    assert r.returncode == 0, r.stderr
+    assert "[skip] ph2: disabled" in r.stdout and "[skip] isic2018_train: disabled" in r.stdout
+    assert "[skip] pranet_test: raw folder not found" in r.stdout
+    assert len(SegDataset(tmp_path / "data" / "kvasir")) == 2

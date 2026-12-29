@@ -22,7 +22,7 @@ AI segmentation models like SAM often produce inaccurate outlines on medical ima
 Note: the Review 0 slide said AuxOL used "exact ground-truth masks". AuxOL Sec. IV-E actually tests 5% and 10% erosion/dilation, so use the corrected wording in row 2 everywhere from now on.
 
 ## Research objectives = epics
-1. **Epic 1 – Baseline and data pipeline:** reproduce AuxOL with its own backbone (frozen SAM-H, box prompts) on the PraNet polyp test split it used, reaching Kvasir Dice within about 1 point of Table I (90.34 SAM-H alone, 93.00 with AuxOL). Then build the SAM 2 baseline on Kvasir-SEG, CVC-ClinicDB, ISIC 2018 and PH2, and extend to ISIC 2018 (Dice of 90% or higher). See `docs/reproduction_plan.md`. If the reproduction is not done by 9 Jan 2027, Epic 1 is reported as the SAM 2 baseline only and the reproduction moves to Sprint 2.
+1. **Epic 1 – Baseline and data pipeline:** reproduce AuxOL with its own backbone (frozen SAM-H, box prompts) on the PraNet polyp test split it used. Target: Kvasir Dice within about 1 point of the Table I value for SAM-H + AuxOL, **93.00** (SAM-H alone: 90.34). Then build the SAM 2 baseline on Kvasir-SEG, CVC-ClinicDB and ISIC 2018 (validation + test), and extend to ISIC 2018 (Dice of 90% or higher). See `docs/reproduction_plan.md`. If the reproduction is not done by 9 Jan 2027, Epic 1 is reported as the SAM 2 baseline only and the reproduction moves to Sprint 2.
 2. **Epic 2 – SAM 2 online learner:** SAM 2 + auxiliary U-Net with adaptive fusion and online batch, improving over frozen SAM 2.
 3. **Epic 3 – Confidence-aware case selection:** flag at least 80% of poor masks (Dice below 85%) using confidence alone, sending fewer than half of images for review.
 4. **Epic 4 – Imperfect feedback and clinician effort:** guide corrections with an uncertainty heatmap and cut correction clicks (NoC@90) by at least 20%; learn from imperfect and partial feedback.
@@ -39,19 +39,20 @@ Note: the Review 0 slide said AuxOL used "exact ground-truth masks". AuxOL Sec. 
 ## Datasets
 | Dataset | Area | Images | Role |
 |---|---|---|---|
-| ISIC 2018 Task 1 [16] | Skin lesions (dermoscopy) | 2,594 train + 100 val + 1,000 test | Stream |
-| PH2 [17] | Skin lesions, 768×560, Hospital Pedro Hispano, Portugal | 200 | External test |
+| ISIC 2018 Task 1 [16] | Skin lesions (dermoscopy) | 2,594 train + 100 val + 1,000 test | Stream (Sprint 1: val + test, 1,100 images) |
+| PH2 [17] | Skin lesions, 768×560, Hospital Pedro Hispano, Portugal | 200 | External test (Sprint 2: official page offline) |
 | Kvasir-SEG [18] | Colon polyps, 332×487 to 1920×1072, Vestre Viken, Norway | 1,000 | Stream |
-| CVC-ClinicDB [19] | Colon polyps, 384×288, 31 sequences / 23 patients | 612 | External test |
+| CVC-ClinicDB [19] | Colon polyps, 384×288, 31 sequences / 23 patients | 612 | External test (Sprint 1: the 62-image PraNet test subset) |
 
 ## Metrics
-Dice, IoU, HD95; later NoC@90 (clicks to reach 90% Dice), review rate, slipped-through rate (bad outlines wrongly accepted).
+Dice, IoU, HD (as AuxOL reports it) and HD95; later NoC@90 (clicks to reach 90% Dice), review rate, slipped-through rate (bad outlines wrongly accepted).
 
 ## AuxOL facts (checked against the paper)
 - 8 datasets, 4 modalities: polyps (ClinicDB, ColonDB, ETIS, Kvasir, CVC-300), GlaS histology, BUSI ultrasound, RETOUCH OCT fluid.
 - SAM-H (641.1M) and MedSAM (93.7M) frozen; U-Net auxiliary model (17.3M), random init.
 - Fusion `sigmoid(alpha*s + (1-alpha)*u)`; adaptive alpha = mean of the best alpha over the last K=5 samples.
-- Online batch k=32 with lowest-loss replacement; AdamW, lr 0.0005.
+- Online batch k=32. The paper text says lowest-loss replacement and suggests a Dice loss. The official code (https://github.com/qianxihaoyue/AuxOL) instead uses **oldest-out (FIFO) replacement** and **weighted BCE + weighted IoU** (`structure_loss`), with 128×128 crops, SAM's mask binarised at 0.5 as the 4th U-Net channel, and plain HD (not HD95). AdamW, lr 0.0005, weight decay 0.0005. **We follow the code**, because it produced Table I. The paper-text version is kept as a config option for an ablation. Full comparison: `docs/reproduction_plan.md`.
+- The official code streams all five polyp test sets in one run (ClinicDB → ColonDB → ETIS → Kvasir → CVC-300), so the U-Net has already seen 638 images when it reaches Kvasir.
 - With box prompts, SAM's output is concatenated to the U-Net input.
 - Selective feedback experiment uses ground-truth Dice < 0.85 to choose which samples get corrected.
 - Future work the paper states: pseudo-labelling / self-supervised learning instead of human feedback.

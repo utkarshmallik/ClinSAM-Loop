@@ -6,7 +6,7 @@ Usage (from the repo root):
     python scripts/prepare_data.py --config configs/datasets/kvasir.yaml \
         --raw-root /content/drive/MyDrive/clinsam/raw --data-root /content/drive/MyDrive/clinsam/data
 
-    # every config in configs/datasets/ (missing raw folders are skipped with a message)
+    # every enabled config in configs/datasets/ (missing raw folders are skipped with a message)
     python scripts/prepare_data.py --all --raw-root ... --data-root ...
 
     # explicit paths, no config
@@ -34,6 +34,9 @@ from clinsam.prepare import prepare, prepare_pranet  # noqa: E402
 def run_config(cfg_path: Path, raw_root: Path, data_root: Path, overwrite: bool,
                summary_dir: Path | None, skip_missing: bool) -> None:
     cfg = yaml.safe_load(cfg_path.read_text())
+    if not cfg.get("enabled", True) and skip_missing:
+        print(f"[skip] {cfg['name']}: disabled for this sprint ({cfg.get('disabled_reason', 'see config')})")
+        return
     src = raw_root / cfg["raw_subdir"]
     if not src.exists():
         msg = f"[skip] {cfg['name']}: raw folder not found: {src}"
@@ -75,7 +78,7 @@ def main() -> None:
     ap.add_argument("--raw-root", type=Path, default=Path("/content/drive/MyDrive/clinsam/raw"))
     ap.add_argument("--data-root", type=Path, default=Path("/content/drive/MyDrive/clinsam/data"))
     ap.add_argument("--kind", help="dataset kind for explicit mode (kvasir, cvc_clinicdb, isic2018_train, "
-                                   "isic2018_val, isic2018_test, ph2, generic, pranet)")
+                                   "isic2018_val, isic2018_test, isic2018_valtest, ph2, generic, pranet)")
     ap.add_argument("--src", type=Path)
     ap.add_argument("--out", type=Path)
     ap.add_argument("--format", default="clinsam", choices=["clinsam", "auxol"])

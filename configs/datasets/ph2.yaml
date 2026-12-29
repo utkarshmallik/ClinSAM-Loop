@@ -1,7 +1,9 @@
 # PH2: dermoscopy, Hospital Pedro Hispano (Portugal), 200 images. External test for the ISIC stream.
 name: ph2
 kind: ph2
-role: external_test     # for the isic2018 stream
+role: external_test     # for the isic2018 stream, from Sprint 2
+enabled: false
+disabled_reason: official page offline (29 Dec 2026); moved to Sprint 2
 raw_subdir: ph2         # folder containing IMDxxx/IMDxxx_Dermoscopic_Image/ and IMDxxx/IMDxxx_lesion/ (BMP)
 outputs:
   clinsam: ph2

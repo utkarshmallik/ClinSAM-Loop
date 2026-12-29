@@ -1,0 +1,16 @@
+# ISIC 2018 Task 1 validation (100) + test (1,000) = 1,100 images. The Sprint 1 ISIC stream.
+# The 10.4 GB training set is not used in Sprint 1 (see isic2018_train.yaml).
+name: isic2018_valtest
+kind: isic2018_valtest
+role: stream            # no external test in Sprint 1 (PH2 moved to Sprint 2)
+raw_subdir: isic2018    # unzip the four val/test zips below side by side here
+outputs:
+  clinsam: isic2018_valtest
+expected_count: 1100
+source: https://challenge.isic-archive.com/data/#2018
+download:
+  - https://isic-archive.s3.amazonaws.com/challenges/2018/ISIC2018_Task1-2_Validation_Input.zip      # 228 MB
+  - https://isic-archive.s3.amazonaws.com/challenges/2018/ISIC2018_Task1_Validation_GroundTruth.zip  # 742 KB
+  - https://isic-archive.s3.amazonaws.com/challenges/2018/ISIC2018_Task1-2_Test_Input.zip            # 2.2 GB
+  - https://isic-archive.s3.amazonaws.com/challenges/2018/ISIC2018_Task1_Test_GroundTruth.zip        # 9 MB
+licence: CC-0 (as labelled on the challenge page)
