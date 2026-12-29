@@ -1,0 +1,10 @@
+# PH2: dermoscopy, Hospital Pedro Hispano (Portugal), 200 images. External test for the ISIC stream.
+name: ph2
+kind: ph2
+role: external_test     # for the isic2018 stream
+raw_subdir: ph2         # folder containing IMDxxx/IMDxxx_Dermoscopic_Image/ and IMDxxx/IMDxxx_lesion/ (BMP)
+outputs:
+  clinsam: ph2
+expected_count: 200
+source: unverified      # the old page https://www.fc.up.pt/addi/ph2%20database.html returns 404 (29 Dec 2026)
+download: manual        # get it from the dataset authors / current official page; do not use unofficial mirrors without checking

@@ -1,0 +1,6 @@
+# Core (Epic 1 data pipeline). GPU packages (torch, sam2, segment-anything) are added in later steps.
+numpy>=1.24
+opencv-python-headless>=4.8
+Pillow>=10.0
+PyYAML>=6.0
+pandas>=2.0

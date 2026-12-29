@@ -22,7 +22,7 @@ AI segmentation models like SAM often produce inaccurate outlines on medical ima
 Note: the Review 0 slide said AuxOL used "exact ground-truth masks". AuxOL Sec. IV-E actually tests 5% and 10% erosion/dilation, so use the corrected wording in row 2 everywhere from now on.
 
 ## Research objectives = epics
-1. **Epic 1 – Baseline and data pipeline:** reproduce AuxOL on Kvasir-SEG (Dice within about 1 point of the paper) and extend to ISIC 2018 with SAM 2 (Dice of 90% or higher).
+1. **Epic 1 – Baseline and data pipeline:** reproduce AuxOL with its own backbone (frozen SAM-H, box prompts) on the PraNet polyp test split it used, reaching Kvasir Dice within about 1 point of Table I (90.34 SAM-H alone, 93.00 with AuxOL). Then build the SAM 2 baseline on Kvasir-SEG, CVC-ClinicDB, ISIC 2018 and PH2, and extend to ISIC 2018 (Dice of 90% or higher). See `docs/reproduction_plan.md`. If the reproduction is not done by 9 Jan 2027, Epic 1 is reported as the SAM 2 baseline only and the reproduction moves to Sprint 2.
 2. **Epic 2 – SAM 2 online learner:** SAM 2 + auxiliary U-Net with adaptive fusion and online batch, improving over frozen SAM 2.
 3. **Epic 3 – Confidence-aware case selection:** flag at least 80% of poor masks (Dice below 85%) using confidence alone, sending fewer than half of images for review.
 4. **Epic 4 – Imperfect feedback and clinician effort:** guide corrections with an uncertainty heatmap and cut correction clicks (NoC@90) by at least 20%; learn from imperfect and partial feedback.

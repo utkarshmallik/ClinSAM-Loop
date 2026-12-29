@@ -1,0 +1,10 @@
+# CVC-ClinicDB: colon polyps, 31 sequences / 23 patients. External test for the Kvasir stream.
+name: cvc_clinicdb
+kind: cvc_clinicdb
+role: external_test     # for the kvasir stream
+raw_subdir: cvc-clinicdb  # folder with Original/ and "Ground Truth/" (TIFF), or images/ and masks/
+outputs:
+  clinsam: cvc_clinicdb
+expected_count: 612
+source: https://polyp.grand-challenge.org/CVCClinicDB/
+download: manual        # follow the official page; access terms not confirmed by us yet

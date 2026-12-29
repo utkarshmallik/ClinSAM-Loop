@@ -1,0 +1,17 @@
+# PraNet polyp TestDataset: the split AuxOL Table I uses. Needed for the SAM-H reproduction.
+name: pranet_test
+kind: pranet
+role: reproduction
+raw_subdir: pranet/TestDataset   # unzip TestDataset.zip into raw/pranet/
+parts: [CVC-ClinicDB, CVC-ColonDB, ETIS-LaribPolypDB, Kvasir, CVC-300]   # AuxOL stream order (run.sh)
+outputs:
+  auxol: TestDatasets/Polyp      # layout the official AuxOL code reads (same file names, masks 0/255)
+  clinsam: pranet_test           # same images in our layout, for our own re-implementation (R2)
+expected_count:
+  CVC-ClinicDB: 62
+  CVC-ColonDB: 380
+  ETIS-LaribPolypDB: 196
+  Kvasir: 100
+  CVC-300: 60
+source: https://github.com/DengPingFan/PraNet   # README "TestDataset" Google Drive link, 327.2 MB
+download: https://drive.google.com/file/d/1Y2z7FD5p5y31vkZwQQomXFRB0HutHyao/view?usp=sharing

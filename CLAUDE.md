@@ -55,6 +55,11 @@ clinsam-loop/
 - Write `scripts/prepare_data.py` that takes datasets already downloaded into a Google Drive folder and converts them to one layout: `images/*.png|jpg`, `masks/*.png` with values 0/1. Threshold masks at 128 (Kvasir masks are JPEG-compressed). Verify official download sources yourself; don't guess URLs. Where a dataset needs a manual download (form or request), say so in the README.
 - Box prompt = tight bounding box of each connected component of the mask (one box per object; some Kvasir images have several polyps). Also support optional box jitter (AuxOL Sec. IV-F) for later.
 
+### AuxOL reproduction (Epic 1, decided 29 Dec 2026)
+- Reproduce AuxOL Table I with frozen SAM-H (`sam_vit_h_4b8939.pth`) on the PraNet polyp test split, using the official code (https://github.com/qianxihaoyue/AuxOL) and its settings. Cross-check with our own implementation (`auxol_code` config). Kvasir is the main comparison row. Full details and the paper-vs-code differences: `docs/reproduction_plan.md`.
+- SAM 2 stays the main backbone for everything else.
+- **Fallback:** if it hasn't run by 9 Jan 2027, report Epic 1 as "SAM 2 baseline", move the reproduction to Sprint 2, and say so honestly. Never claim a reproduction we didn't run.
+
 ### SAM 2 (Epic 1 baseline)
 - Use the official `facebookresearch/sam2` package and `SAM2ImagePredictor.from_pretrained("facebook/sam2.1-hiera-small")` (tiny is fine if Colab memory is tight). Box prompt, `multimask_output=False`, keep **logits**.
 - SAM 2 is **frozen**. Run it once per image and cache logits (`cache.py`), so online-learning experiments are fast and repeatable.

@@ -1,0 +1,11 @@
+# Kvasir-SEG: colon polyps, Simula / Vestre Viken (Norway). Stream dataset for SAM 2 runs.
+name: kvasir
+kind: kvasir
+role: stream            # external test: cvc_clinicdb
+raw_subdir: kvasir-seg  # unzip kvasir-seg.zip here (contains Kvasir-SEG/images and Kvasir-SEG/masks)
+outputs:
+  clinsam: kvasir
+expected_count: 1000
+source: https://datasets.simula.no/kvasir-seg/
+download: https://datasets.simula.no/downloads/kvasir-seg.zip   # open download, ~46 MB (HEAD checked 29 Dec 2026)
+notes: Masks are JPEG, so they are thresholded at 128. Some images contain several polyps (one box each).

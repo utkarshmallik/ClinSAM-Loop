@@ -1,0 +1,43 @@
+# R1/R2 reproduction of AuxOL Table I (SAM-H, box prompt). Settings copied from the official code
+# (qianxihaoyue/AuxOL main.py + run.sh SAM block, read 29 Dec 2026). See docs/reproduction_plan.md.
+name: auxol_repro_samh
+backbone:
+  family: sam1
+  model_type: vit_h
+  checkpoint: sam_vit_h_4b8939.pth
+  url: https://dl.fbaipublicfiles.com/segment_anything/sam_vit_h_4b8939.pth
+  prompt: box
+  multimask_output: false
+data:
+  dataset: pranet_test
+  parts: [CVC-ClinicDB, CVC-ColonDB, ETIS-LaribPolypDB, Kvasir, CVC-300]   # one continuous stream
+  order: sorted          # sorted file names, no shuffling
+  min_box_size: 16       # drop GT components narrower/shorter than 16 px
+learner:                 # "auxol_code" settings
+  unet: milesial_bilinear   # 17.3M params, random init
+  in_channels: 4            # RGB + SAM mask binarised at 0.5 (0/255)
+  fourth_channel: sam_binary
+  crop_size: 128
+  normalise: none           # ToTensor only, values in [0, 1]
+  loss: structure           # weighted BCE + weighted IoU
+  optimizer: adamw
+  lr: 0.0005
+  weight_decay: 0.0005
+  batch_size: 32
+  replacement: fifo
+  steps_per_box: 1
+  alpha_grid_step: 0.05
+  alpha_k: 5
+  alpha_init: 1.0
+  correction: ground_truth  # every image corrected
+eval:
+  threshold: 0.5
+  dice_smooth: 1
+  hd: full_hd_clipped_to_diagonal   # MONAI compute_hausdorff_distance, no percentile
+seed: 1234
+compare_with:            # base paper Table I, SAM-H B-Box (DSC %, HD px)
+  CVC-ClinicDB: {sam_dsc: 92.34, sam_hd: 15.04, auxol_dsc: 92.67, auxol_hd: 15.78}
+  CVC-ColonDB:  {sam_dsc: 89.88, sam_hd: 27.16, auxol_dsc: 93.73, auxol_hd: 17.4}
+  ETIS-LaribPolypDB: {sam_dsc: 92.63, sam_hd: 32.69, auxol_dsc: 94.74, auxol_hd: 24.45}
+  Kvasir:       {sam_dsc: 90.34, sam_hd: 39.79, auxol_dsc: 93.00, auxol_hd: 59.64}
+  CVC-300:      {sam_dsc: 93.04, sam_hd: 14.84, auxol_dsc: 95.78, auxol_hd: 8.46}

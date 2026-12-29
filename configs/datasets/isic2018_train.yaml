@@ -1,0 +1,13 @@
+# ISIC 2018 Task 1 training split (2,594 images). Input zip is 10.4 GB.
+name: isic2018_train
+kind: isic2018_train
+role: stream_candidate  # which ISIC split is streamed is still to be decided
+raw_subdir: isic2018    # unzip ISIC2018_Task1-2_Training_Input.zip and ISIC2018_Task1_Training_GroundTruth.zip here
+outputs:
+  clinsam: isic2018_train
+expected_count: 2594
+source: https://challenge.isic-archive.com/data/#2018
+download:
+  - https://isic-archive.s3.amazonaws.com/challenges/2018/ISIC2018_Task1-2_Training_Input.zip
+  - https://isic-archive.s3.amazonaws.com/challenges/2018/ISIC2018_Task1_Training_GroundTruth.zip
+licence: CC-0 (as labelled on the challenge page)
