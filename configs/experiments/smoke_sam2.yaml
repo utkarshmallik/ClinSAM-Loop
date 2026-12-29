@@ -1,0 +1,16 @@
+# Smoke test only (Colab, --limit 5): Kvasir stream on the SAM 2.1 cache, one seed, no external test.
+# Checks the learner + CodeCarbon on GPU. Not a result: never cite numbers from this run.
+name: smoke_sam2
+backbone:
+  family: sam2
+  model_id: facebook/sam2.1-hiera-small
+learner:
+  preset: auxol_code
+carbon:
+  enabled: true
+streams:
+  - name: kvasir
+    datasets: [kvasir]
+    order: sorted
+    seeds: [0]
+    external: []

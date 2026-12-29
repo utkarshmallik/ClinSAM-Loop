@@ -307,6 +307,25 @@ def test_run_stream_script_end_to_end(tmp_path):
     assert (tmp_path / "ck" / "toy_exp" / "s1" / "seed1.pt").exists()
 
 
+def test_run_stream_script_limit_only_needs_those_images_cached(tmp_path):
+    """Smoke-test mode: cache_sam.py --limit 5 then run_stream.py --limit 5 (sorted order) must work."""
+    ds = make_dataset(tmp_path / "data" / "part", n=6)
+    cache_dataset(SamBoxSegmenter(FakeSAM(), "sam2.1-hiera-small"), ds,
+                  tmp_path / "cache" / "sam2.1-hiera-small" / "part", limit=3)
+    exp = {"name": "smoke", "backbone": {"family": "sam2", "model_id": "facebook/sam2.1-hiera-small"},
+           "learner": {"preset": "auxol_code"},
+           "streams": [{"name": "s", "datasets": ["part"], "order": "sorted", "seeds": [0], "external": ["part"]}]}
+    (tmp_path / "e.yaml").write_text(yaml.safe_dump(exp))
+    base = [sys.executable, str(ROOT / "scripts" / "run_stream.py"), "--experiment", str(tmp_path / "e.yaml"),
+            "--data-root", str(tmp_path / "data"), "--cache-root", str(tmp_path / "cache"),
+            "--results", str(tmp_path / "res"), "--device", "cpu", "--log-every", "0",
+            "--learner-override", json.dumps({"unet_base": 8, "crop_size": 32, "batch_size": 4})]
+    r = subprocess.run(base + ["--limit", "3"], capture_output=True, text=True)
+    assert r.returncode == 0, r.stderr[-2000:]
+    r = subprocess.run(base + ["--limit", "4"], capture_output=True, text=True)
+    assert r.returncode != 0 and "cache_sam.py first" in r.stderr
+
+
 def test_run_stream_script_needs_the_cache(tmp_path):
     make_dataset(tmp_path / "data" / "nocache", n=2)
     exp = {"name": "x", "backbone": {"family": "sam2", "model_id": "facebook/sam2.1-hiera-small"},

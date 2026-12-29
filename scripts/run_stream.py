@@ -48,9 +48,11 @@ def write_csv(rows: list[dict], path: Path) -> None:
             wr.writerow({k: (round(v, 6) if isinstance(v, float) else v) for k, v in r.items()})
 
 
-def make_source(ref: str, data_root: Path, cache_root: Path, bb: str) -> Source:
+def make_source(ref: str, data_root: Path, cache_root: Path, bb: str, limit: int | None = None,
+                check: bool = True) -> Source:
     src = Source(ref, SegDataset(data_root / ref), cache_root / bb / ref)
-    check_cache(src)
+    if check:
+        check_cache(src, None if limit is None else range(min(limit, len(src.ds))))
     return src
 
 
@@ -101,17 +103,19 @@ def table1_comparison(summary_seed: dict, compare_with: dict) -> list[dict]:
 def run_one_stream(cfg, stream, args, lcfg, bb):
     out_dir = args.results / "stream" / cfg["name"] / stream["name"]
     out_dir.mkdir(parents=True, exist_ok=True)
-    sources = [make_source(r, args.data_root, args.cache_root, bb) for r in stream["datasets"]]
-    externals = [make_source(r, args.data_root, args.cache_root, bb) for r in stream.get("external", [])]
+    sources = [make_source(r, args.data_root, args.cache_root, bb, check=False) for r in stream["datasets"]]
+    externals = [make_source(r, args.data_root, args.cache_root, bb, args.limit) for r in stream.get("external", [])]
     for r in stream.get("external_optional", []):
         if (args.data_root / r).exists():
-            externals.append(make_source(r, args.data_root, args.cache_root, bb))
+            externals.append(make_source(r, args.data_root, args.cache_root, bb, args.limit))
         else:
             print(f"[skip] optional external test {r}: not prepared")
     per_seed, per_seed_rows, first = {}, {}, None
     for seed in stream["seeds"]:
         order_seed = seed if stream["order"] == "shuffle" else None
         order = build_order(sources, stream["order"], order_seed, limit=args.limit)
+        for si, src in enumerate(sources):                  # only the images this run will use
+            check_cache(src, [i for s_i, i in order if s_i == si])
         learner = OnlineLearner(lcfg, device=args.device, seed=seed)
         print(f"[stream] {cfg['name']}/{stream['name']} seed {seed}: {len(order)} images, order={stream['order']}")
         rows, masks = run_stream(learner, sources, order, log_every=args.log_every)

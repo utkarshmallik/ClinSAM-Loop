@@ -30,8 +30,10 @@ class Source:
     cache_dir: Path
 
 
-def check_cache(src: Source) -> None:
-    missing = [s.name for s in src.ds.samples if not cache_path(src.cache_dir, s.name).exists()]
+def check_cache(src: Source, indices=None) -> None:
+    """Every image that will be used (all, or only ``indices``) must have a SAM cache file."""
+    samples = src.ds.samples if indices is None else [src.ds.samples[i] for i in indices]
+    missing = [s.name for s in samples if not cache_path(src.cache_dir, s.name).exists()]
     if missing:
         raise FileNotFoundError(f"{src.ref}: {len(missing)} images have no SAM cache in {src.cache_dir} "
                                 f"(e.g. {missing[:3]}); run scripts/cache_sam.py first")
