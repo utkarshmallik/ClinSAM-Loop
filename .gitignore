@@ -1,0 +1,49 @@
+# --- Project data (lives on Google Drive, never in git) ---
+data/
+cache/
+checkpoints/
+*.pt
+*.pth
+*.ckpt
+*.safetensors
+
+# Keep results/ (CSV/JSON/PNG outputs are committed as evidence)
+!results/
+
+# --- Private / licensed material (repo is public) ---
+# reference/ holds the IEEE base paper (no redistribution allowed)
+# and a filled form with personal phone numbers and emails.
+reference/
+
+# --- Secrets ---
+.env
+.env.*
+
+# --- Python ---
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+build/
+dist/
+.venv/
+venv/
+env/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# --- Notebooks ---
+.ipynb_checkpoints/
+
+# --- Tools / OS ---
+.gradio/
+.codecarbon.config
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini
+~$*
