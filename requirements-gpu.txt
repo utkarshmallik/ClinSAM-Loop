@@ -3,3 +3,4 @@
 sam2 @ git+https://github.com/facebookresearch/sam2.git
 segment_anything @ git+https://github.com/facebookresearch/segment-anything.git
 huggingface_hub>=0.20
+codecarbon>=2.3

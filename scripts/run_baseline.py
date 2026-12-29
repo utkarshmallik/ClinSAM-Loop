@@ -22,13 +22,7 @@ sys.path.insert(0, str(ROOT / "src"))
 
 from clinsam.baseline import evaluate_cached, write_results  # noqa: E402
 from clinsam.data import SegDataset  # noqa: E402
-
-
-def backbone_name(backbone: dict) -> str:
-    """Same folder name SamBoxSegmenter uses, without loading the model."""
-    if backbone["family"] == "sam2":
-        return backbone["model_id"].split("/")[-1]
-    return f"sam-{backbone['model_type']}"
+from clinsam.sam2_wrapper import backbone_name  # noqa: E402
 
 
 def run(cfg: dict, data_root: Path, cache_root: Path, datasets: list[str], out_dir: Path) -> list[dict]:

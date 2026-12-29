@@ -12,7 +12,7 @@ ClinSAM-Loop puts a frozen **SAM 2** next to a small **U-Net** that learns onlin
 | Data pipeline (`src/clinsam/data.py`, `prepare.py`, `scripts/prepare_data.py`) | done, CPU-tested |
 | SAM 2 / SAM-H wrapper, logits cache, metrics, baseline scripts | done, CPU-tested with a mocked SAM; real runs pending on Colab |
 | AuxOL reproduction (SAM-H, PraNet split) | planned, see [docs/reproduction_plan.md](docs/reproduction_plan.md) |
-| Online learner (Epic 2) | planned |
+| Online learner (Epic 2): U-Net, fusion, adaptive alpha, online batch, prequential stream, external test, plots, CodeCarbon | done, CPU-tested; real runs pending on Colab |
 | Colab notebook, Gradio demo | planned |
 
 ## Repository layout
@@ -49,6 +49,17 @@ python scripts/run_baseline.py --experiment configs/experiments/sam2_baseline.ya
 ```
 
 The same two commands with `configs/experiments/auxol_repro_samh.yaml` (and `--weights-dir` holding `sam_vit_h_4b8939.pth`) give the SAM-H-alone row for the reproduction. Results go to `results/baseline/`: per-image CSVs, a summary JSON per dataset, and one table per experiment. Metrics are Dice and IoU (threshold 0.5, smoothing 1, as in AuxOL), plain HD (clipped to the image diagonal, as in AuxOL) and HD95. Our HD/HD95 code matches MONAI, the library AuxOL uses (see `tests/test_metrics.py`).
+
+## Online learner (Epic 2)
+
+```bash
+# needs the SAM cache from the baseline step; the learner runs on GPU (or slowly on CPU)
+python scripts/run_stream.py --experiment configs/experiments/clinsam_stream.yaml \
+    --data-root /content/drive/MyDrive/clinsam/data --cache-root /content/drive/MyDrive/clinsam/cache \
+    --ckpt-dir /content/drive/MyDrive/clinsam/checkpoints
+```
+
+Default learner settings copy the official AuxOL code (`learner: {preset: auxol_code}`); `configs/experiments/clinsam_stream_paper.yaml` runs the paper-text variant as an ablation. Each image is scored before the learner sees its correction. Streams run with seeds 0, 1 and 2, and the U-Net is then frozen and scored on the external test. Outputs go to `results/stream/<experiment>/<stream>/`: per-image CSVs, `summary.json` (mean ± std over seeds), `running_dice.png`, `alpha.png` and `examples.png`. CodeCarbon adds one row per stream to `results/emissions.csv`. The same script with `configs/experiments/auxol_repro_samh.yaml` runs our re-implementation of AuxOL on SAM-H (R2/R3) and writes `vs_table1.csv`.
 
 ## Datasets
 

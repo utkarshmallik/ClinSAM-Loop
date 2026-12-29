@@ -1,7 +1,10 @@
-# Core: data pipeline, metrics, cache reading, baseline scoring (all run on CPU).
+# Core: data pipeline, metrics, cache reading, baseline scoring, online learner, plots.
+# Everything here also runs on a CPU (tests). On Colab, torch is preinstalled with CUDA.
 numpy>=1.24
 scipy>=1.10
 opencv-python-headless>=4.8
 Pillow>=10.0
 PyYAML>=6.0
 pandas>=2.0
+matplotlib>=3.7
+torch>=2.1

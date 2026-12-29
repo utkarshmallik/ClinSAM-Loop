@@ -1,0 +1,23 @@
+# Epic 2: ClinSAM-Loop online learner on frozen SAM 2.1 (prequential, 3 stream orders).
+# Learner = official AuxOL code settings (decided 29 Dec 2026). Needs the SAM 2 cache from
+# configs/experiments/sam2_baseline.yaml for every dataset listed here (streams and external tests).
+name: clinsam_sam2
+backbone:
+  family: sam2
+  model_id: facebook/sam2.1-hiera-small
+learner:
+  preset: auxol_code
+carbon:
+  enabled: true
+streams:
+  - name: kvasir
+    datasets: [kvasir]
+    order: shuffle
+    seeds: [0, 1, 2]                       # seed = stream order and U-Net initialisation
+    external: [pranet_test/CVC-ClinicDB]   # U-Net frozen after the stream
+  - name: isic2018
+    datasets: [isic2018_valtest]
+    order: shuffle
+    seeds: [0, 1, 2]
+    external: []
+    external_optional: [ph2]               # used only if data/ph2 was prepared (unofficial mirror)

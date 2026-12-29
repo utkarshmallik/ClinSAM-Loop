@@ -109,6 +109,13 @@ class SamBoxSegmenter:
         return out
 
 
+def backbone_name(backbone: dict) -> str:
+    """Folder name for a backbone's cache (same as ``SamBoxSegmenter.name``), without loading it."""
+    if backbone["family"] == "sam2":
+        return backbone["model_id"].split("/")[-1]
+    return f"sam-{backbone['model_type']}"
+
+
 def merged_mask(preds: Sequence[BoxPrediction], hw: tuple[int, int]) -> np.ndarray:
     """SAM-alone prediction for the whole image, as AuxOL computes its "raw" Dice.
 

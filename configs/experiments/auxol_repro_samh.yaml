@@ -21,23 +21,22 @@ datasets:              # prepared folders, in stream order (one continuous strea
   - pranet_test/ETIS-LaribPolypDB
   - pranet_test/Kvasir
   - pranet_test/CVC-300
-learner:                 # "auxol_code" settings
-  unet: milesial_bilinear   # 17.3M params, random init
-  in_channels: 4            # RGB + SAM mask binarised at 0.5 (0/255)
-  fourth_channel: sam_binary
-  crop_size: 128
-  normalise: none           # ToTensor only, values in [0, 1]
-  loss: structure           # weighted BCE + weighted IoU
-  optimizer: adamw
-  lr: 0.0005
-  weight_decay: 0.0005
-  batch_size: 32
-  replacement: fifo
-  steps_per_box: 1
-  alpha_grid_step: 0.05
-  alpha_k: 5
-  alpha_init: 1.0
-  correction: ground_truth  # every image corrected
+learner:
+  preset: auxol_code        # = official code: U-Net 17.3M random init, RGB + SAM mask (binary) at 128x128,
+                            #   PIL RGBA resize, loss structure_code, AdamW 5e-4 / wd 5e-4, batch 32 FIFO,
+                            #   1 step per box, alpha grid 0.05, K = 5, alpha starts at 1, GT corrections
+streams:
+  - name: polyp5            # R2: one continuous stream over the 5 parts, as in run.sh
+    datasets: [pranet_test/CVC-ClinicDB, pranet_test/CVC-ColonDB, pranet_test/ETIS-LaribPolypDB,
+               pranet_test/Kvasir, pranet_test/CVC-300]
+    order: sorted
+    seeds: [1234]
+    external: []
+  - name: kvasir_only       # R3: Kvasir alone, cold start (sensitivity check, not compared with Table I)
+    datasets: [pranet_test/Kvasir]
+    order: sorted
+    seeds: [1234]
+    external: []
 eval:
   threshold: 0.5
   dice_smooth: 1

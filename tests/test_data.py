@@ -349,8 +349,10 @@ def test_repro_config_matches_table_i():
     cfg = yaml.safe_load((ROOT / "configs" / "experiments" / "auxol_repro_samh.yaml").read_text())
     assert cfg["compare_with"]["Kvasir"] == {"sam_dsc": 90.34, "sam_hd": 39.79,
                                              "auxol_dsc": 93.00, "auxol_hd": 59.64}
-    assert cfg["learner"]["batch_size"] == 32 and cfg["learner"]["lr"] == 0.0005
-    assert cfg["learner"]["alpha_k"] == 5 and cfg["backbone"]["model_type"] == "vit_h"
+    from clinsam.auxol import resolve_learner
+    lc = resolve_learner(cfg["learner"])
+    assert lc.batch_size == 32 and lc.lr == 0.0005 and lc.alpha_k == 5 and lc.replacement == "fifo"
+    assert cfg["backbone"]["model_type"] == "vit_h"
 
 
 def test_prepare_script_with_config(tmp_path):
