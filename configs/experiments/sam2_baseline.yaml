@@ -1,0 +1,13 @@
+# Epic 1: SAM 2.1 alone (frozen, box prompts) on every Sprint 1 dataset.
+name: sam2_baseline
+backbone:
+  family: sam2
+  model_id: facebook/sam2.1-hiera-small   # switch to facebook/sam2.1-hiera-tiny if Colab memory is tight
+  prompt: box
+  multimask_output: false
+boxes:
+  min_size: 16            # same rule as the official AuxOL code
+datasets:                 # folders under the prepared data root
+  - kvasir                       # stream
+  - pranet_test/CVC-ClinicDB     # external test for the Kvasir stream (62 images)
+  - isic2018_valtest             # stream (1,100 images)

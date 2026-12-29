@@ -13,6 +13,14 @@ data:
   parts: [CVC-ClinicDB, CVC-ColonDB, ETIS-LaribPolypDB, Kvasir, CVC-300]   # one continuous stream
   order: sorted          # sorted file names, no shuffling
   min_box_size: 16       # drop GT components narrower/shorter than 16 px
+boxes:
+  min_size: 16
+datasets:              # prepared folders, in stream order (one continuous stream)
+  - pranet_test/CVC-ClinicDB
+  - pranet_test/CVC-ColonDB
+  - pranet_test/ETIS-LaribPolypDB
+  - pranet_test/Kvasir
+  - pranet_test/CVC-300
 learner:                 # "auxol_code" settings
   unet: milesial_bilinear   # 17.3M params, random init
   in_channels: 4            # RGB + SAM mask binarised at 0.5 (0/255)

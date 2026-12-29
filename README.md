@@ -10,7 +10,7 @@ ClinSAM-Loop puts a frozen **SAM 2** next to a small **U-Net** that learns onlin
 | Part | State |
 |---|---|
 | Data pipeline (`src/clinsam/data.py`, `prepare.py`, `scripts/prepare_data.py`) | done, CPU-tested |
-| SAM 2 baseline, logits cache, metrics | next |
+| SAM 2 / SAM-H wrapper, logits cache, metrics, baseline scripts | done, CPU-tested with a mocked SAM; real runs pending on Colab |
 | AuxOL reproduction (SAM-H, PraNet split) | planned, see [docs/reproduction_plan.md](docs/reproduction_plan.md) |
 | Online learner (Epic 2) | planned |
 | Colab notebook, Gradio demo | planned |
@@ -35,7 +35,20 @@ pip install -r requirements-dev.txt
 python -m pytest
 ```
 
-GPU work (SAM 2, SAM-H, online learning) runs on Google Colab, not on a laptop.
+GPU work (SAM 2, SAM-H, online learning) runs on Google Colab, not on a laptop. On Colab: `pip install -r requirements-gpu.txt`.
+
+## SAM baseline (Epic 1)
+
+```bash
+# 1. GPU: run frozen SAM 2.1 once per image and cache the box-prompt logits (resumable)
+python scripts/cache_sam.py --experiment configs/experiments/sam2_baseline.yaml \
+    --data-root /content/drive/MyDrive/clinsam/data --cache-root /content/drive/MyDrive/clinsam/cache
+# 2. CPU is enough: score the cached masks
+python scripts/run_baseline.py --experiment configs/experiments/sam2_baseline.yaml \
+    --data-root /content/drive/MyDrive/clinsam/data --cache-root /content/drive/MyDrive/clinsam/cache
+```
+
+The same two commands with `configs/experiments/auxol_repro_samh.yaml` (and `--weights-dir` holding `sam_vit_h_4b8939.pth`) give the SAM-H-alone row for the reproduction. Results go to `results/baseline/`: per-image CSVs, a summary JSON per dataset, and one table per experiment. Metrics are Dice and IoU (threshold 0.5, smoothing 1, as in AuxOL), plain HD (clipped to the image diagonal, as in AuxOL) and HD95. Our HD/HD95 code matches MONAI, the library AuxOL uses (see `tests/test_metrics.py`).
 
 ## Datasets
 

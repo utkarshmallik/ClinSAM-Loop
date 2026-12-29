@@ -1,5 +1,6 @@
-# Core (Epic 1 data pipeline). GPU packages (torch, sam2, segment-anything) are added in later steps.
+# Core: data pipeline, metrics, cache reading, baseline scoring (all run on CPU).
 numpy>=1.24
+scipy>=1.10
 opencv-python-headless>=4.8
 Pillow>=10.0
 PyYAML>=6.0
