@@ -1,0 +1,4 @@
+# Only for regenerating the Review 1 documents (docs/review1/tools/). Not needed for experiments.
+python-docx>=1.1
+openpyxl>=3.1
+matplotlib>=3.7
