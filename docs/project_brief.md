@@ -40,7 +40,7 @@ Note: the Review 0 slide said AuxOL used "exact ground-truth masks". AuxOL Sec. 
 | Dataset | Area | Images | Role |
 |---|---|---|---|
 | ISIC 2018 Task 1 [16] | Skin lesions (dermoscopy) | 2,594 train + 100 val + 1,000 test | Stream (Sprint 1: val + test, 1,100 images) |
-| PH2 [17] | Skin lesions, 768×560, Hospital Pedro Hispano, Portugal | 200 | External test (Sprint 2: official page offline) |
+| PH2 [17] | Skin lesions, 768×560, Hospital Pedro Hispano, Portugal | 200 | External test (optional in Sprint 1, from an unofficial Kaggle mirror; official page offline) |
 | Kvasir-SEG [18] | Colon polyps, 332×487 to 1920×1072, Vestre Viken, Norway | 1,000 | Stream |
 | CVC-ClinicDB [19] | Colon polyps, 384×288, 31 sequences / 23 patients | 612 | External test (Sprint 1: the 62-image PraNet test subset) |
 

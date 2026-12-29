@@ -63,7 +63,7 @@ Nothing is downloaded by our code. Download each dataset yourself into Google Dr
 | ISIC 2018 Task 1, validation + test | 100 + 1,000 = 1,100 | stream (SAM 2) | https://challenge.isic-archive.com/data/#2018 | open, direct S3 zips, CC-0 | `isic2018/` (unzip the four zips below side by side) |
 | ISIC 2018 Task 1, training | 2,594 | **not used in Sprint 1** (10.4 GB) | same page | open | – |
 | CVC-ClinicDB, full | 612 | not needed in Sprint 1 (optional later) | https://polyp.grand-challenge.org/CVCClinicDB/ | manual; terms not confirmed | `cvc-clinicdb/` |
-| PH2 | 200 | **moved to Sprint 2** (external test for ISIC) | official ADDI page offline: every https://www.fc.up.pt/addi/ page returns 404 (checked 29 Dec 2026); only unofficial mirrors found | – | `ph2/` (folders `IMDxxx/IMDxxx_Dermoscopic_Image/`, `IMDxxx/IMDxxx_lesion/`) |
+| PH2 | 200 (768×560) | **optional** in Sprint 1 (external test for ISIC) | **unofficial** Kaggle mirror of Mendonça et al., EMBC 2013 [17]: https://www.kaggle.com/datasets/spacesurfer/ph2-dataset. The official ADDI page (https://www.fc.up.pt/addi/ph2%20database.html) is down (404, checked 29 Dec 2026). | Kaggle account; research and educational use only | `ph2/` (unzipped Kaggle archive); prepare with `--config configs/datasets/ph2.yaml`, which checks for 200 images of 768×560 with lesion masks |
 
 ISIC 2018 zip URLs for Sprint 1 (from the challenge page):
 - `https://isic-archive.s3.amazonaws.com/challenges/2018/ISIC2018_Task1-2_Validation_Input.zip` (228 MB)
@@ -71,7 +71,7 @@ ISIC 2018 zip URLs for Sprint 1 (from the challenge page):
 - `https://isic-archive.s3.amazonaws.com/challenges/2018/ISIC2018_Task1-2_Test_Input.zip` (2.2 GB)
 - `https://isic-archive.s3.amazonaws.com/challenges/2018/ISIC2018_Task1_Test_GroundTruth.zip` (9 MB)
 
-> **ISIC split choice:** Sprint 1 streams the ISIC 2018 **validation + test** images (1,100). They have public ground truth and fit a free 15 GB Google Drive. The training input alone is 10.4 GB. Because SAM 2 is frozen and the U-Net learns online, no training split is needed. With PH2 moved to Sprint 2, the ISIC stream has no external test in Sprint 1.
+> **ISIC split choice:** Sprint 1 streams the ISIC 2018 **validation + test** images (1,100). They have public ground truth and fit a free 15 GB Google Drive. The training input alone is 10.4 GB. Because SAM 2 is frozen and the U-Net learns online, no training split is needed. PH2 (from the unofficial mirror) is an optional external test for the ISIC stream in Sprint 1. Results on it are labelled as coming from the mirror.
 
 > **CVC-ClinicDB:** the 62 test images in the PraNet TestDataset are the Kvasir stream's external test in Sprint 1, so no separate CVC-ClinicDB download is needed. They are frames from colonoscopy videos, so neighbouring frames look alike and 62 frames count for less than 62 independent images. Treat the external-test number as indicative.
 

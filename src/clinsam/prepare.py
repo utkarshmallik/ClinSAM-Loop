@@ -47,6 +47,11 @@ SPECS: dict[str, list[Spec]] = {
     "isic2018_test": [Spec("**/ISIC2018_Task1-2_Test_Input/*",
                            "**/ISIC2018_Task1_Test_GroundTruth/*", "_segmentation")],
     "ph2": [Spec("**/*_Dermoscopic_Image/*", "**/*_lesion/*", "_lesion")],
+    # Kaggle mirror (spacesurfer/ph2-dataset): layout not confirmed yet, so try the official
+    # nested layout first, then flat images/ + masks/ folders with or without a "_lesion" suffix.
+    "ph2_kaggle": [Spec("**/*_Dermoscopic_Image/*", "**/*_lesion/*", "_lesion"),
+                   Spec("**/images/*", "**/masks/*", "_lesion"),
+                   Spec("**/images/*", "**/masks/*")],
     "generic": [Spec("**/images/*", "**/masks/*")],
 }
 
@@ -105,8 +110,11 @@ def _prepare_out(out: Path, overwrite: bool) -> None:
 
 def prepare(src: str | Path, out: str | Path, kind: str, fmt: str = "clinsam",
             expected_count: int | None = None, overwrite: bool = False,
-            dataset_name: str | None = None) -> dict:
-    """Convert one dataset. Returns the summary dict (also written to ``out/summary.json``)."""
+            dataset_name: str | None = None, expected_hw: tuple[int, int] | None = None) -> dict:
+    """Convert one dataset. Returns the summary dict (also written to ``out/summary.json``).
+
+    ``expected_hw`` = (height, width) every image should have; mismatches are counted as warnings.
+    """
     if kind not in SPECS and kind not in UNIONS:
         raise ValueError(f"unknown dataset kind '{kind}', choose from {sorted(SPECS) + sorted(UNIONS)}")
     if fmt not in ("clinsam", "auxol"):
@@ -158,6 +166,11 @@ def prepare(src: str | Path, out: str | Path, kind: str, fmt: str = "clinsam",
 
     if expected_count is not None and len(rows) != expected_count:
         warnings.append(f"expected {expected_count} samples, prepared {len(rows)}")
+    off_size = [r["name"] for r in rows if expected_hw and (r["height"], r["width"]) != tuple(expected_hw)]
+    if off_size:
+        warnings.append(f"{len(off_size)} images are not {expected_hw[1]}x{expected_hw[0]} (W x H), "
+                        f"e.g. {off_size[:3]}")
+    empty = sum(r["lesion_fraction"] == 0 for r in rows)
 
     with open(out / "manifest.csv", "w", newline="") as f:
         wr = csv.DictWriter(f, fieldnames=["name", "height", "width", "n_boxes", "n_boxes_min16",
@@ -172,6 +185,9 @@ def prepare(src: str | Path, out: str | Path, kind: str, fmt: str = "clinsam",
         "count": len(rows),
         "expected_count": expected_count,
         "multi_object_images": sum(r["n_boxes"] > 1 for r in rows),
+        "empty_masks": empty,
+        "expected_hw": list(expected_hw) if expected_hw else None,
+        "images_off_expected_size": len(off_size),
         "sizes": _size_summary(rows),
         "warnings": warnings,
     }

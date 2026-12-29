@@ -51,7 +51,7 @@ clinsam-loop/
 
 ### Data (Epic 1)
 - Datasets: **Kvasir-SEG** (1,000 polyp images), **CVC-ClinicDB** (612), **ISIC 2018 Task 1** (2,594 train / 100 val / 1,000 test), **PH2** (200).
-- Sprint 1 streams: Kvasir-SEG (external test: the 62 CVC-ClinicDB images in the PraNet TestDataset) and ISIC 2018 Task 1 **validation + test** (1,100 images; the 10.4 GB training set is not used in Sprint 1). PH2 moves to Sprint 2: its official page (ADDI, fc.up.pt) is offline and only unofficial mirrors exist. So the ISIC stream has no external test in Sprint 1. If time is short, finish Kvasir-SEG fully first.
+- Sprint 1 streams: Kvasir-SEG (external test: the 62 CVC-ClinicDB images in the PraNet TestDataset) and ISIC 2018 Task 1 **validation + test** (1,100 images; the 10.4 GB training set is not used in Sprint 1). PH2: its official page (ADDI, fc.up.pt) is offline. An unofficial Kaggle mirror (spacesurfer/ph2-dataset) is an **optional** external test for ISIC in Sprint 1 (`configs/datasets/ph2.yaml`); label any PH2 result as from the mirror. If time is short, finish Kvasir-SEG fully first.
 - Write `scripts/prepare_data.py` that takes datasets already downloaded into a Google Drive folder and converts them to one layout: `images/*.png|jpg`, `masks/*.png` with values 0/1. Threshold masks at 128 (Kvasir masks are JPEG-compressed). Verify official download sources yourself; don't guess URLs. Where a dataset needs a manual download (form or request), say so in the README.
 - Box prompt = tight bounding box of each connected component of the mask (one box per object; some Kvasir images have several polyps). Also support optional box jitter (AuxOL Sec. IV-F) for later.
 

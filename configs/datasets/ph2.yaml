@@ -1,12 +1,19 @@
-# PH2: dermoscopy, Hospital Pedro Hispano (Portugal), 200 images. External test for the ISIC stream.
+# PH2: dermoscopy, Hospital Pedro Hispano (Portugal), 200 images, 768x560 px, expert lesion masks.
+# Source: UNOFFICIAL Kaggle mirror of Mendonca et al., EMBC 2013 (ref [17]). The official ADDI page
+# https://www.fc.up.pt/addi/ph2%20database.html returns 404 (checked 29 Dec 2026).
+# OPTIONAL in Sprint 1 (external test for the ISIC stream). Run it explicitly:
+#   python scripts/prepare_data.py --config configs/datasets/ph2.yaml --raw-root ... --data-root ...
 name: ph2
-kind: ph2
-role: external_test     # for the isic2018 stream, from Sprint 2
-enabled: false
-disabled_reason: official page offline (29 Dec 2026); moved to Sprint 2
-raw_subdir: ph2         # folder containing IMDxxx/IMDxxx_Dermoscopic_Image/ and IMDxxx/IMDxxx_lesion/ (BMP)
+kind: ph2_kaggle
+role: external_test     # for the isic2018 stream; optional in Sprint 1
+enabled: false          # skipped by --all; prepared only when asked for
+disabled_reason: optional in Sprint 1 (unofficial mirror); prepare it with --config
+raw_subdir: ph2         # unzip the Kaggle archive here
 outputs:
   clinsam: ph2
 expected_count: 200
-source: unverified      # the old page https://www.fc.up.pt/addi/ph2%20database.html returns 404 (29 Dec 2026)
-download: manual        # get it from the dataset authors / current official page; do not use unofficial mirrors without checking
+expected_hw: [560, 768]  # height, width (the paper: 768x560 pixels)
+source: https://www.kaggle.com/datasets/spacesurfer/ph2-dataset   # unofficial mirror
+official_source: https://www.fc.up.pt/addi/ph2%20database.html     # offline (404)
+download: manual        # needs a Kaggle account: download the zip from the page, or use the Kaggle CLI
+licence: research and educational use only (ADDI terms for PH2)

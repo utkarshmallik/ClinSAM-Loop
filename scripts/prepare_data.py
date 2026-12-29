@@ -53,7 +53,8 @@ def run_config(cfg_path: Path, raw_root: Path, data_root: Path, overwrite: bool,
             summaries = {f"{cfg['name']}_{p}_{fmt}": s for p, s in res.items()}
         else:
             s = prepare(src, out, kind=cfg["kind"], fmt=fmt, expected_count=cfg.get("expected_count"),
-                        overwrite=overwrite, dataset_name=cfg["name"])
+                        overwrite=overwrite, dataset_name=cfg["name"],
+                        expected_hw=tuple(cfg["expected_hw"]) if cfg.get("expected_hw") else None)
             summaries = {f"{cfg['name']}_{fmt}": s}
         for key, s in summaries.items():
             _report(key, s)
@@ -78,7 +79,7 @@ def main() -> None:
     ap.add_argument("--raw-root", type=Path, default=Path("/content/drive/MyDrive/clinsam/raw"))
     ap.add_argument("--data-root", type=Path, default=Path("/content/drive/MyDrive/clinsam/data"))
     ap.add_argument("--kind", help="dataset kind for explicit mode (kvasir, cvc_clinicdb, isic2018_train, "
-                                   "isic2018_val, isic2018_test, isic2018_valtest, ph2, generic, pranet)")
+                                   "isic2018_val, isic2018_test, isic2018_valtest, ph2, ph2_kaggle, generic, pranet)")
     ap.add_argument("--src", type=Path)
     ap.add_argument("--out", type=Path)
     ap.add_argument("--format", default="clinsam", choices=["clinsam", "auxol"])

@@ -256,6 +256,27 @@ def test_prepare_ph2_nested_bmp(tmp_path):
     assert SegDataset(tmp_path / "out").names() == ["IMD002", "IMD003"]
 
 
+def test_prepare_ph2_kaggle_layouts_and_size_check(tmp_path):
+    """The Kaggle mirror's layout isn't confirmed, so both the nested and a flat layout must work,
+    and images that are not 768x560 must be reported."""
+    rng = np.random.default_rng(8)
+    nested = tmp_path / "nested" / "PH2Dataset" / "PH2 Dataset images" / "IMD010"
+    write_rgb(nested / "IMD010_Dermoscopic_Image" / "IMD010.bmp", rand_img(rng, 560, 768))
+    m = np.zeros((560, 768), np.uint8)
+    m[100:300, 200:500] = 255
+    write_gray(nested / "IMD010_lesion" / "IMD010_lesion.bmp", m)
+    s = prepare(tmp_path / "nested", tmp_path / "o1", kind="ph2_kaggle", expected_count=1, expected_hw=(560, 768))
+    assert s["count"] == 1 and s["warnings"] == [] and s["images_off_expected_size"] == 0
+    flat = tmp_path / "flat"
+    write_rgb(flat / "images" / "IMD011.bmp", rand_img(rng, 560, 768))
+    write_gray(flat / "masks" / "IMD011_lesion.bmp", m)
+    write_rgb(flat / "images" / "IMD012.bmp", rand_img(rng, 576, 767))
+    write_gray(flat / "masks" / "IMD012_lesion.bmp", np.zeros((576, 767), np.uint8))
+    s = prepare(flat, tmp_path / "o2", kind="ph2_kaggle", expected_count=200, expected_hw=(560, 768))
+    assert s["count"] == 2 and s["images_off_expected_size"] == 1 and s["empty_masks"] == 1
+    assert any("not 768x560" in w for w in s["warnings"]) and any("expected 200" in w for w in s["warnings"])
+
+
 def test_prepare_skips_size_mismatch(tmp_path):
     rng = np.random.default_rng(5)
     write_rgb(tmp_path / "raw" / "images" / "a.png", rand_img(rng))
@@ -317,6 +338,8 @@ def test_all_dataset_configs_are_valid():
     enabled = {yaml.safe_load(c.read_text())["name"] for c in cfgs
                if yaml.safe_load(c.read_text()).get("enabled", True)}
     assert enabled == {"kvasir", "pranet_test", "isic2018_valtest"}   # Sprint 1 data
+    ph2 = yaml.safe_load((ROOT / "configs" / "datasets" / "ph2.yaml").read_text())
+    assert ph2["kind"] == "ph2_kaggle" and ph2["expected_hw"] == [560, 768] and ph2["enabled"] is False
     pr = yaml.safe_load((ROOT / "configs" / "datasets" / "pranet_test.yaml").read_text())
     assert pr["expected_count"]["Kvasir"] == 100
     assert pr["parts"] == ["CVC-ClinicDB", "CVC-ColonDB", "ETIS-LaribPolypDB", "Kvasir", "CVC-300"]
