@@ -28,7 +28,7 @@ Where the code differs from the paper's text, the reproduction follows **the cod
 |---|---|---|---|
 | Stream | "test set of each dataset" | **One stream over all 5 parts in order** ClinicDB → ColonDB → ETIS → Kvasir → CVC-300. U-Net and batch carry over between parts. Files sorted by name, no shuffling. | One dataset per stream, 3 shuffled orders (seeds 0, 1, 2) |
 | Online-batch replacement | Replace the lowest-loss sample if the new loss is higher | **FIFO**: drop the oldest when full (k = 32) | code |
-| Loss | "e.g., Dice loss" | `structure_loss` = weighted BCE + weighted IoU (PraNet style), on the U-Net output alone | code |
+| Loss | "e.g., Dice loss" | `structure_loss` = "weighted BCE + weighted IoU" (PraNet style), on the U-Net output alone. **In practice the BCE term is unweighted** (quirk 1 below) | code, quirk included (`structure_code`) |
 | Crop size | not stated (our paper option: 256) | **128 × 128** | code |
 | 4th input channel | SAM's output (our paper option: probability map) | SAM mask **binarised at 0.5**, scaled to 0/255 | code |
 | U-Net | U-Net, 17.3M, random init | milesial-style U-Net, `bilinear=True` (17.3M), random init | code; ImageNet encoder optional |
@@ -36,10 +36,17 @@ Where the code differs from the paper's text, the reproduction follows **the cod
 | Steps per sample | one BP per sample | **one step per box** (crop) | code |
 | Adaptive alpha | mean of best alpha over last K = 5 | grid 0.00–1.00 step 0.05, best by Dice vs ground-truth crop; SAM alone for the first 5 crops, then mean of previous 5 best alphas | code |
 | Boxes | b-box per object | tight box of each ground-truth connected component; components < 16 px wide or high are dropped | code |
-| Image input | – | RGB, no normalisation (`ToTensor` only) | code |
+| Image input | – | RGB, no normalisation (`ToTensor` only). The 4-channel crop is resized with PIL as RGBA, which **blacks out RGB outside SAM's mask** (quirk 2 below) | code, quirk included (`crop_resize: pil`) |
 | Dice / IoU | DSC | per image, full resolution, threshold 0.5, `(2I + 1)/(P + G + 1)`, mean over images | code; IoU the same way |
 | HD | HD | MONAI `compute_hausdorff_distance` (full HD, **not HD95**), clipped to the image diagonal | plain HD as in the code **and** HD95 |
 | Seed | – | 1234, deterministic algorithms on | 0, 1, 2 |
+
+**Two quirks of the official code, which we reproduce on purpose (both covered by `tests/test_auxol.py`):**
+
+1. `structure_loss` calls `F.binary_cross_entropy_with_logits(pred, mask, reduce='none')`. `reduce` is a legacy flag and the string `'none'` is truthy, so PyTorch returns **one plain mean BCE over the whole batch** (checked with torch 2.12: the result has shape `()` and equals the unweighted mean). The weighting applied afterwards has no effect on it. Our `structure_code` loss copies this; `structure` is the intended weighted version.
+2. The crop (RGB plus SAM's mask as a 4th channel) is resized with torchvision `ToPILImage` + `Resize`, so PIL treats it as **RGBA** and premultiplies colour by alpha. With a 0/255 SAM mask, RGB pixels outside SAM's mask become black (seen on Pillow 11.1 when upsampling). The U-Net therefore sees the image only inside SAM's mask, and if SAM misses a lesion completely its input is all black. `crop_resize: pil` copies this; `crop_resize: cv2` turns it off (a possible ablation).
+
+**Baseline for gains.** The code compares AuxOL's output (fused box crops pasted back into the image) with SAM's whole-image mask, which can spill outside the boxes. At alpha = 1 the fused output equals SAM **cut to its boxes**, so part of any gain over the whole mask comes from the crop alone. For the Table I comparison we report the whole-mask SAM number, as the code does. For our own claims we measure gains against SAM cut to its boxes (`sambox` in `results/`, decided 29 Dec 2026).
 
 Prediction is prequential in the code. The current crop's U-Net output comes from the same forward pass as the loss, before `optimizer.step()`, and alpha uses only previous samples. So each image is scored before the model learns from it.
 
@@ -58,7 +65,8 @@ If the official code does not run (for example dependency breakage on Colab), R2
 - **SAM-H checkpoint:** `sam_vit_h_4b8939.pth` (about 2.4 GB) from https://dl.fbaipublicfiles.com/segment_anything/sam_vit_h_4b8939.pth (link given in the AuxOL README). It fits a Colab T4 for inference.
 
 ## Reporting rules
-- Only numbers from `results/repro/` produced by our runs go into documents.
+- Only numbers produced by our runs go into documents: R1 in `results/repro/official_auxol/` (the official `log.txt` and CSVs), R2/R3 in `results/stream/auxol_repro_samh/{polyp5,kvasir_only}/` (with `vs_table1.csv`), SAM-H alone in `results/baseline/`.
+- How to run them: `notebooks/colab_run.ipynb`, steps 5, 6 and 10–12.
 - Show our numbers next to Table I and state the differences in setting (GPU, library versions, the PraNet copy of the data).
 - If our Kvasir DSC is more than about 1 point away, say so and list likely causes. Do not tune until it matches.
 

@@ -29,12 +29,16 @@ We run every stream 3 times in 3 different random orders (seeds 0, 1, 2) and rep
 
 Both are checked by tests, including one that compares our loss with a copy of the official function.
 
+## Which "SAM alone" do we compare with?
+We save three outlines per image: SAM's whole mask, **SAM cut to its boxes**, and ours. Fusion works on box crops and pastes them back, so even at alpha = 1 (pure SAM) our outline is SAM cut to the boxes. Cutting removes any part of SAM's mask that spilled outside the box, and that alone can raise Dice a little. The Colab smoke test showed this: on the first image alpha was 1, yet ours scored above the whole-mask SAM. So **our gains are measured against SAM cut to its boxes** (`gain_vs_sambox`). The whole-mask number is kept only for comparing with AuxOL's Table I, because that is how AuxOL reports it.
+
 ## What gets saved
 In `results/stream/<experiment>/<stream>/`:
-- `seed0_per_image.csv` and the others: for each image, Dice, IoU, HD and HD95 for SAM alone and for ours, the U-Net-alone Dice, the alpha used and the loss
+- `seed0_per_image.csv` and the others: for each image, Dice, IoU, HD and HD95 for SAM (whole mask), SAM cut to its boxes and ours, the gain over SAM cut to its boxes, the U-Net-alone Dice, the alpha used and the loss
+- `seedN_summary.json`: written when a seed finishes, so a re-run after a disconnect skips that seed
 - `seedN_external_<dataset>.csv`: the frozen-U-Net test
 - `summary.json`: means, and mean ± std over the 3 seeds
-- figures: `running_dice.png` (running mean Dice along the stream, SAM vs ours), `alpha.png` (alpha over time), `examples.png` (image, ground truth, SAM, ours; the 3 biggest gains and the biggest loss)
+- figures: `running_dice.png` (running mean Dice along the stream: SAM, SAM cut to boxes, ours), `alpha.png` (alpha over time), `examples.png` (image, ground truth, SAM, SAM cut to boxes, ours; the 3 biggest gains and the biggest loss)
 - `results/emissions.csv`: energy and CO2 for each run, from CodeCarbon
 
 The U-Net weights go to Google Drive (`--ckpt-dir`), not GitHub; they are about 70 MB.
@@ -43,5 +47,6 @@ The U-Net weights go to Google Drive (`--ckpt-dir`), not GitHub; they are about 
 1. **Isn't using the ground truth as the correction cheating?** It plays the doctor, as in AuxOL Sec. IV-A, and is only used *after* the image has been scored. A test proves it: if we change the correction for an image, the prediction for that same image doesn't change.
 2. **Why not simply fine-tune SAM 2?** It is huge, so updating it one image at a time is slow, and it can forget its general skills or collapse. A small helper network learns quickly and safely, and SAM 2 stays the stable base. When the U-Net is unsure or overfits, alpha moves back towards SAM.
 3. **What does alpha tell us?** How much the system trusts each model. It starts at 1 (SAM only) and should drift down as the U-Net learns. If it jumps back up, SAM was better on recent images. The alpha plot shows this.
-4. **Why the oldest-out batch and this loss, when the paper says something else?** The paper's Table I numbers come from the official code, and the code does it this way. To compare fairly we copy the code. The paper-text version is kept as an ablation.
-5. **Why three seeds?** The order of images changes what the U-Net has learned at each point. Three orders show whether a gain is real or a lucky ordering.
+4. **Couldn't your gain just come from cropping to the box?** No. We compare with SAM cut to the same boxes, which is exactly our output at alpha = 1, so any gain over it comes from the U-Net.
+5. **Why the oldest-out batch and this loss, when the paper says something else?** The paper's Table I numbers come from the official code, and the code does it this way. To compare fairly we copy the code. The paper-text version is kept as an ablation.
+6. **Why three seeds?** The order of images changes what the U-Net has learned at each point. Three orders show whether a gain is real or a lucky ordering.

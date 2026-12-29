@@ -11,9 +11,9 @@ ClinSAM-Loop puts a frozen **SAM 2** next to a small **U-Net** that learns onlin
 |---|---|
 | Data pipeline (`src/clinsam/data.py`, `prepare.py`, `scripts/prepare_data.py`) | done, CPU-tested |
 | SAM 2 / SAM-H wrapper, logits cache, metrics, baseline scripts | done, CPU-tested with a mocked SAM; real runs pending on Colab |
-| AuxOL reproduction (SAM-H, PraNet split) | planned, see [docs/reproduction_plan.md](docs/reproduction_plan.md) |
+| AuxOL reproduction (SAM-H, PraNet split) | code ready (R1 official code, R2/R3 ours); runs pending on Colab, see [docs/reproduction_plan.md](docs/reproduction_plan.md) |
 | Online learner (Epic 2): U-Net, fusion, adaptive alpha, online batch, prequential stream, external test, plots, CodeCarbon | done, CPU-tested; real runs pending on Colab |
-| Colab notebook, Gradio demo | planned |
+| Colab notebook, Gradio demo | done; 5-image smoke test passed on a T4 (29 Dec 2026), full runs pending |
 
 ## Repository layout
 
@@ -48,7 +48,7 @@ python scripts/run_baseline.py --experiment configs/experiments/sam2_baseline.ya
     --data-root /content/drive/MyDrive/clinsam/data --cache-root /content/drive/MyDrive/clinsam/cache
 ```
 
-The same two commands with `configs/experiments/auxol_repro_samh.yaml` (and `--weights-dir` holding `sam_vit_h_4b8939.pth`) give the SAM-H-alone row for the reproduction. Results go to `results/baseline/`: per-image CSVs, a summary JSON per dataset, and one table per experiment. Metrics are Dice and IoU (threshold 0.5, smoothing 1, as in AuxOL), plain HD (clipped to the image diagonal, as in AuxOL) and HD95. Our HD/HD95 code matches MONAI, the library AuxOL uses (see `tests/test_metrics.py`).
+The same two commands with `configs/experiments/auxol_repro_samh.yaml` (and `--weights-dir` holding `sam_vit_h_4b8939.pth`) give the SAM-H-alone row for the reproduction. Results go to `results/baseline/`: per-image CSVs, a summary JSON per dataset, and one table per experiment. Metrics are Dice and IoU (threshold 0.5, smoothing 1, as in AuxOL), plain HD (clipped to the image diagonal, as in AuxOL) and HD95. Our HD/HD95 code matches MONAI, the library AuxOL uses (see `tests/test_metrics.py`). "SAM alone" is scored twice per image: the whole mask (as AuxOL reports it, for Table I) and the mask **cut to its boxes** (`box_*` columns), which is what our fused output equals at alpha = 1.
 
 ## Online learner (Epic 2)
 
@@ -59,7 +59,22 @@ python scripts/run_stream.py --experiment configs/experiments/clinsam_stream.yam
     --ckpt-dir /content/drive/MyDrive/clinsam/checkpoints
 ```
 
-Default learner settings copy the official AuxOL code (`learner: {preset: auxol_code}`); `configs/experiments/clinsam_stream_paper.yaml` runs the paper-text variant as an ablation. Each image is scored before the learner sees its correction. Streams run with seeds 0, 1 and 2, and the U-Net is then frozen and scored on the external test. Outputs go to `results/stream/<experiment>/<stream>/`: per-image CSVs, `summary.json` (mean ± std over seeds), `running_dice.png`, `alpha.png` and `examples.png`. CodeCarbon adds one row per stream to `results/emissions.csv`. The same script with `configs/experiments/auxol_repro_samh.yaml` runs our re-implementation of AuxOL on SAM-H (R2/R3) and writes `vs_table1.csv`.
+Default learner settings copy the official AuxOL code (`learner: {preset: auxol_code}`); `configs/experiments/clinsam_stream_paper.yaml` runs the paper-text variant as an ablation. Each image is scored before the learner sees its correction. Streams run with seeds 0, 1 and 2, and the U-Net is then frozen and scored on the external test. Outputs go to `results/stream/<experiment>/<stream>/`: per-image CSVs, `summary.json` (mean ± std over seeds), `running_dice.png`, `alpha.png` and `examples.png`. Gains are measured against SAM cut to its boxes (`sambox`, `gain_vs_sambox`), so the crop alone never counts as learning. A stream cut off by a Colab disconnect resumes at the first unfinished seed. CodeCarbon adds one row per stream (and per caching run) to `results/emissions.csv`. The same script with `configs/experiments/auxol_repro_samh.yaml` runs our re-implementation of AuxOL on SAM-H (R2/R3) and writes `vs_table1.csv`.
+
+## Colab notebook
+
+`notebooks/colab_run.ipynb` runs everything in order: Kvasir-SEG and the AuxOL reproduction first, then ISIC 2018 val + test. Data, caches, checkpoints and results live on Google Drive (`MyDrive/clinsam/`), and every step skips work already done, so it can be re-run after a disconnect. Set `LIMIT = 5` in step 2 for a quick dry run. The notebook is generated from `notebooks/make_colab_notebook.py`: edit that file and run it, not the `.ipynb`.
+
+## Demo
+
+```bash
+pip install gradio
+python app/demo.py --ckpt /content/drive/MyDrive/clinsam/checkpoints/clinsam_sam2/kvasir/seed0.pt \
+    --data-root /content/drive/MyDrive/clinsam/data --dataset kvasir \
+    --results /content/drive/MyDrive/clinsam/results --share
+```
+
+Tab "Segment": pick a dataset image (box from its ground truth) or upload one and type a box; it shows the SAM 2 outline, the ClinSAM-Loop outline and their Dice. Tab "Replay the stream": running Dice and alpha up to any image of a finished stream. The U-Net is frozen in the demo. Step 19 of the notebook starts it on Colab.
 
 ## Datasets
 
