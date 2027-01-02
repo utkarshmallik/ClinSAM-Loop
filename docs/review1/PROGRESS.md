@@ -9,7 +9,7 @@ Status on 2 Jan 2027. Review 1 is on 9 Jan 2027 (7 days left). Every number belo
 | Epics (research objectives) | 2 (E1, E2) | 5 | 40% | E1 and E2 implemented and run on real data; E3–E5 are Sprints 2–3 |
 | Backlog user stories | 13 | 28 | 46% | Sprint 1 stories with real results (US1.1–1.6, US2.1–2.7); the 2 "Won't" stories are not counted |
 | Sprint 1 stories | 13 | 15 | 87% | Not yet: US1.7 (PH2, optional) and US2.8 (demo not yet run on the real data) |
-| Review 1 deliverables | 8 | 15 | 53% | 12 deliverables + PPT + Handbook + Validation Form (table in section 3) |
+| Review 1 deliverables | 10 | 15 | 67% | 12 deliverables + PPT + Handbook + Validation Form (table in section 3) |
 
 Sprint 1 must show at least 20% of the overall objectives. At 2 of 5 epics and 13 of 28 stories, we are well above that.
 
@@ -61,9 +61,9 @@ The official code needed a one-line NumPy compatibility fix to run on Colab. The
 | 7 | Implementation + demo | 🟡 Code done, results in | Run `app/demo.py` once on the real data and rehearse |
 | 8 | Functional test cases + result analysis (`08_Functional_Test_Cases.xlsx`, `08_Result_Analysis.docx`) | ✅ Done | 39 test cases: 35 pass (4 with a note), 1 partial, 3 not run (ISIC, live demo, PH2) |
 | 9 | Sprint retrospective | ❌ Not started | Team's own reflections go in; we can draft the structure |
-| 10 | RRL declaration | ❌ Not started | Claim RRL 4 (evidence below) |
+| 10 | RRL declaration (`10_RRL_Declaration.docx`) | ✅ Done | RRL 4 claimed with evidence for 1–4; signatures blank |
 | 11 | Research article draft (IEEE) | ❌ Not started | Problem, related work, method, preliminary results |
-| 12 | Sustainability (`emissions.csv` + `12_Carbon_Log.md`) | 🟡 Log done | Write the 1-page `12_Carbon_Log.md` |
+| 12 | Sustainability (`emissions.csv` + `12_Carbon_Log.md`) | ✅ Done | 5 runs, 0.1051 kWh, 0.01740 kg CO2-eq; confirm the Review 0 tool |
 | – | Review PPT | ❌ Not started | 12-slide order from the requirements |
 | – | Project Handbook | ❌ Not started | Keep phone numbers out of git |
 | – | Project Validation Form | ❌ Not started | Fill A–F; the guide signs |

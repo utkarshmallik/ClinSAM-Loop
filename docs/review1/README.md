@@ -11,6 +11,8 @@
 | 6 | `06_Functional_Document.docx` | Template sections; features with user stories; every module as input → processing → output |
 | 8 | `08_Functional_Test_Cases.xlsx` | 39 test cases in the college template (automated + experiment checks), summary, every pytest result |
 | 8 | `08_Result_Analysis.docx` | Results vs baselines and Table I, per-image analysis, external test, energy, threats to validity |
+| 10 | `10_RRL_Declaration.docx` | RRL 4 claimed, evidence for RRL 1–4, why RRL 5 is not claimed, signature table (blank) |
+| 12 | `12_Carbon_Log.md` | CodeCarbon set-up and the log of the 5 Sprint 1 GPU runs |
 
 All of them are generated. Edit the data, not the outputs:
 
@@ -29,6 +31,7 @@ python -m pytest -q --junitxml=results/tests/pytest_junit.xml
 python scripts/analyse_results.py
 python docs/review1/tools/make_test_cases.py
 python docs/review1/tools/make_result_analysis.py
+python docs/review1/tools/make_rrl_and_carbon.py
 ```
 
 Results stay `[PENDING – run notebooks/colab_run.ipynb]` until `results/` has them. Fill in the numbers after the Colab run, not before.
