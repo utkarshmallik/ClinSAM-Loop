@@ -1,0 +1,437 @@
+{
+  "tie_threshold": 0.001,
+  "streams": {
+    "auxol_repro_samh/kvasir_only": {
+      "seed1234": {
+        "n_images": 100,
+        "mean_sambox_dice": 0.9177347200000001,
+        "mean_ours_dice": 0.9232243800000001,
+        "mean_gain": 0.005489660000000002,
+        "median_gain": 0.004149499999999973,
+        "gain_ci95": [
+          0.004299402500000002,
+          0.0067515592499999945
+        ],
+        "improved": 75,
+        "unchanged": 20,
+        "worse": 5,
+        "largest_gain": 0.030549999999999966,
+        "largest_loss": -0.00763999999999998,
+        "images_losing_over_0.05": 0,
+        "wilcoxon_p": 3.471640236057854e-14,
+        "by_phase": {
+          "images 1-100": {
+            "n": 100,
+            "mean_gain": 0.005489660000000002
+          }
+        },
+        "by_difficulty": {
+          "good (SAM >= 0.95)": {
+            "n": 62,
+            "mean_sambox": 0.9653505806451612,
+            "mean_gain": 0.004372064516129032
+          },
+          "fair (0.90-0.95)": {
+            "n": 27,
+            "mean_sambox": 0.9285304444444443,
+            "mean_gain": 0.007406185185185194
+          },
+          "poor (< 0.90)": {
+            "n": 11,
+            "mean_sambox": 0.6228558181818182,
+            "mean_gain": 0.0070846363636363615
+          }
+        },
+        "by_boxes": {
+          "one box": {
+            "n": 88,
+            "mean_gain": 0.005185102272727274
+          },
+          "two or more boxes": {
+            "n": 12,
+            "mean_gain": 0.007723083333333334
+          }
+        }
+      }
+    },
+    "auxol_repro_samh/polyp5": {
+      "seed1234": {
+        "n_images": 798,
+        "mean_sambox_dice": 0.9212675789473685,
+        "mean_ours_dice": 0.9396934736842104,
+        "mean_gain": 0.018425894736842106,
+        "median_gain": 0.00931350000000003,
+        "gain_ci95": [
+          0.015212851879699247,
+          0.022076346647869678
+        ],
+        "improved": 620,
+        "unchanged": 73,
+        "worse": 105,
+        "largest_gain": 0.8262579999999999,
+        "largest_loss": -0.21822200000000003,
+        "images_losing_over_0.05": 13,
+        "wilcoxon_p": 2.7713290744661913e-74,
+        "by_phase": {
+          "images 1-100": {
+            "n": 100,
+            "mean_gain": 0.0037872499999999955
+          },
+          "images 101-500": {
+            "n": 400,
+            "mean_gain": 0.020796775000000003
+          },
+          "images 501+": {
+            "n": 298,
+            "mean_gain": 0.020155802013422822
+          }
+        },
+        "by_difficulty": {
+          "good (SAM >= 0.95)": {
+            "n": 353,
+            "mean_sambox": 0.9643388526912181,
+            "mean_gain": 0.0033192351274787557
+          },
+          "fair (0.90-0.95)": {
+            "n": 290,
+            "mean_sambox": 0.9295958586206897,
+            "mean_gain": 0.015557206896551731
+          },
+          "poor (< 0.90)": {
+            "n": 155,
+            "mean_sambox": 0.8075942838709679,
+            "mean_gain": 0.05819731612903224
+          }
+        },
+        "by_boxes": {
+          "one box": {
+            "n": 775,
+            "mean_gain": 0.018564947096774195
+          },
+          "two or more boxes": {
+            "n": 23,
+            "mean_gain": 0.013740434782608711
+          }
+        }
+      }
+    },
+    "clinsam_sam2/kvasir": {
+      "seed0": {
+        "n_images": 1000,
+        "mean_sambox_dice": 0.9474893080000001,
+        "mean_ours_dice": 0.9571817880000001,
+        "mean_gain": 0.00969248,
+        "median_gain": 0.007792999999999994,
+        "gain_ci95": [
+          0.008341925674999999,
+          0.011180136725
+        ],
+        "improved": 757,
+        "unchanged": 87,
+        "worse": 156,
+        "largest_gain": 0.3491209999999999,
+        "largest_loss": -0.08416299999999999,
+        "images_losing_over_0.05": 6,
+        "wilcoxon_p": 8.294338000162848e-85,
+        "by_phase": {
+          "images 1-100": {
+            "n": 100,
+            "mean_gain": 0.0016396399999999956
+          },
+          "images 101-500": {
+            "n": 400,
+            "mean_gain": 0.009064824999999997
+          },
+          "images 501+": {
+            "n": 500,
+            "mean_gain": 0.011805172000000003
+          }
+        },
+        "by_difficulty": {
+          "good (SAM >= 0.95)": {
+            "n": 613,
+            "mean_sambox": 0.9664568140293638,
+            "mean_gain": 0.005889670473083198
+          },
+          "fair (0.90-0.95)": {
+            "n": 327,
+            "mean_sambox": 0.9334265718654435,
+            "mean_gain": 0.011390929663608561
+          },
+          "poor (< 0.90)": {
+            "n": 60,
+            "mean_sambox": 0.8303465333333334,
+            "mean_gain": 0.039287966666666674
+          }
+        },
+        "by_boxes": {
+          "one box": {
+            "n": 952,
+            "mean_gain": 0.009704551470588236
+          },
+          "two or more boxes": {
+            "n": 48,
+            "mean_gain": 0.009453062499999991
+          }
+        }
+      },
+      "seed1": {
+        "n_images": 1000,
+        "mean_sambox_dice": 0.9474893080000001,
+        "mean_ours_dice": 0.9558818139999999,
+        "mean_gain": 0.008392506000000001,
+        "median_gain": 0.007728999999999986,
+        "gain_ci95": [
+          0.007209137,
+          0.009651159474999999
+        ],
+        "improved": 763,
+        "unchanged": 54,
+        "worse": 183,
+        "largest_gain": 0.32625100000000007,
+        "largest_loss": -0.16403800000000007,
+        "images_losing_over_0.05": 4,
+        "wilcoxon_p": 6.705061828723082e-71,
+        "by_phase": {
+          "images 1-100": {
+            "n": 100,
+            "mean_gain": 0.004134320000000005
+          },
+          "images 101-500": {
+            "n": 400,
+            "mean_gain": 0.008290152499999998
+          },
+          "images 501+": {
+            "n": 500,
+            "mean_gain": 0.009326026000000003
+          }
+        },
+        "by_difficulty": {
+          "good (SAM >= 0.95)": {
+            "n": 613,
+            "mean_sambox": 0.9664568140293637,
+            "mean_gain": 0.005382851549755304
+          },
+          "fair (0.90-0.95)": {
+            "n": 327,
+            "mean_sambox": 0.9334265718654433,
+            "mean_gain": 0.011072892966360855
+          },
+          "poor (< 0.90)": {
+            "n": 60,
+            "mean_sambox": 0.8303465333333334,
+            "mean_gain": 0.024533033333333332
+          }
+        },
+        "by_boxes": {
+          "one box": {
+            "n": 952,
+            "mean_gain": 0.008473339285714287
+          },
+          "two or more boxes": {
+            "n": 48,
+            "mean_gain": 0.006789312500000001
+          }
+        }
+      },
+      "seed2": {
+        "n_images": 1000,
+        "mean_sambox_dice": 0.947489308,
+        "mean_ours_dice": 0.956892038,
+        "mean_gain": 0.009402729999999998,
+        "median_gain": 0.008435499999999985,
+        "gain_ci95": [
+          0.008133920824999996,
+          0.010779521674999999
+        ],
+        "improved": 748,
+        "unchanged": 60,
+        "worse": 192,
+        "largest_gain": 0.36509499999999995,
+        "largest_loss": -0.09163899999999991,
+        "images_losing_over_0.05": 3,
+        "wilcoxon_p": 2.1459923814159002e-73,
+        "by_phase": {
+          "images 1-100": {
+            "n": 100,
+            "mean_gain": 0.008190269999999993
+          },
+          "images 101-500": {
+            "n": 400,
+            "mean_gain": 0.0116705175
+          },
+          "images 501+": {
+            "n": 500,
+            "mean_gain": 0.007830991999999998
+          }
+        },
+        "by_difficulty": {
+          "good (SAM >= 0.95)": {
+            "n": 613,
+            "mean_sambox": 0.9664568140293637,
+            "mean_gain": 0.0058204110929853175
+          },
+          "fair (0.90-0.95)": {
+            "n": 327,
+            "mean_sambox": 0.9334265718654435,
+            "mean_gain": 0.011866428134556573
+          },
+          "poor (< 0.90)": {
+            "n": 60,
+            "mean_sambox": 0.8303465333333333,
+            "mean_gain": 0.03257493333333333
+          }
+        },
+        "by_boxes": {
+          "one box": {
+            "n": 952,
+            "mean_gain": 0.009524502100840333
+          },
+          "two or more boxes": {
+            "n": 48,
+            "mean_gain": 0.006987583333333325
+          }
+        }
+      }
+    }
+  },
+  "external": {
+    "clinsam_sam2/kvasir -> pranet_test_CVC-ClinicDB": {
+      "seed0": {
+        "n_images": 62,
+        "mean_sambox_dice": 0.9416101290322582,
+        "mean_ours_dice": 0.9347832741935485,
+        "mean_gain": -0.006826854838709674,
+        "median_gain": -0.004072499999999979,
+        "gain_ci95": [
+          -0.01288815161290322,
+          -0.0014791314516128906
+        ],
+        "improved": 25,
+        "unchanged": 1,
+        "worse": 36,
+        "largest_gain": 0.03702000000000005,
+        "largest_loss": -0.12086200000000002,
+        "images_losing_over_0.05": 2,
+        "wilcoxon_p": 0.044571883196556104,
+        "by_difficulty": {
+          "good (SAM >= 0.95)": {
+            "n": 32,
+            "mean_sambox": 0.9645093125,
+            "mean_gain": -0.006194437499999997
+          },
+          "fair (0.90-0.95)": {
+            "n": 26,
+            "mean_sambox": 0.926971576923077,
+            "mean_gain": -0.008661576923076918
+          },
+          "poor (< 0.90)": {
+            "n": 4,
+            "mean_sambox": 0.85356725,
+            "mean_gain": 3.949999999999787e-05
+          }
+        },
+        "by_boxes": {
+          "one box": {
+            "n": 57,
+            "mean_gain": -0.006302842105263154
+          },
+          "two or more boxes": {
+            "n": 5,
+            "mean_gain": -0.012800600000000006
+          }
+        }
+      },
+      "seed1": {
+        "n_images": 62,
+        "mean_sambox_dice": 0.9416101290322582,
+        "mean_ours_dice": 0.9301063870967742,
+        "mean_gain": -0.011503741935483865,
+        "median_gain": -0.00894849999999997,
+        "gain_ci95": [
+          -0.021667149193548382,
+          -0.0024007076612903213
+        ],
+        "improved": 19,
+        "unchanged": 1,
+        "worse": 42,
+        "largest_gain": 0.13788999999999996,
+        "largest_loss": -0.225437,
+        "images_losing_over_0.05": 4,
+        "wilcoxon_p": 0.0008354449792657008,
+        "by_difficulty": {
+          "good (SAM >= 0.95)": {
+            "n": 32,
+            "mean_sambox": 0.9645093125,
+            "mean_gain": -0.0074711562499999926
+          },
+          "fair (0.90-0.95)": {
+            "n": 26,
+            "mean_sambox": 0.926971576923077,
+            "mean_gain": -0.021533269230769224
+          },
+          "poor (< 0.90)": {
+            "n": 4,
+            "mean_sambox": 0.85356725,
+            "mean_gain": 0.021427499999999988
+          }
+        },
+        "by_boxes": {
+          "one box": {
+            "n": 57,
+            "mean_gain": -0.009910543859649115
+          },
+          "two or more boxes": {
+            "n": 5,
+            "mean_gain": -0.02966620000000002
+          }
+        }
+      },
+      "seed2": {
+        "n_images": 62,
+        "mean_sambox_dice": 0.9416101290322582,
+        "mean_ours_dice": 0.9427941612903226,
+        "mean_gain": 0.0011840322580645212,
+        "median_gain": 0.001881500000000036,
+        "gain_ci95": [
+          -0.004230380241935487,
+          0.00600626814516129
+        ],
+        "improved": 32,
+        "unchanged": 4,
+        "worse": 26,
+        "largest_gain": 0.045154999999999945,
+        "largest_loss": -0.10466900000000001,
+        "images_losing_over_0.05": 1,
+        "wilcoxon_p": 0.21591843300128333,
+        "by_difficulty": {
+          "good (SAM >= 0.95)": {
+            "n": 32,
+            "mean_sambox": 0.9645093125,
+            "mean_gain": -0.004003749999999997
+          },
+          "fair (0.90-0.95)": {
+            "n": 26,
+            "mean_sambox": 0.926971576923077,
+            "mean_gain": 0.004696384615384626
+          },
+          "poor (< 0.90)": {
+            "n": 4,
+            "mean_sambox": 0.85356725,
+            "mean_gain": 0.019855999999999985
+          }
+        },
+        "by_boxes": {
+          "one box": {
+            "n": 57,
+            "mean_gain": 0.000416245614035094
+          },
+          "two or more boxes": {
+            "n": 5,
+            "mean_gain": 0.00993679999999999
+          }
+        }
+      }
+    }
+  }
+}

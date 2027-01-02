@@ -9,6 +9,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "docs" / "review1" 
 from backlog import EPICS, SPRINT1, STORIES, TASKS  # noqa: E402
 
 MOSCOW = {"Must", "Should", "Could", "Won't"}
+ROOT = Path(__file__).resolve().parents[1]
 
 
 def _d(s):
@@ -49,3 +50,23 @@ def test_tasks_have_owner_story_and_dates_inside_sprint1():
 def test_epic_owners():
     owners = {e["id"]: e["owner"] for e in EPICS}
     assert owners["E1"] == "Srishti Mishra" and owners["E2"] == "Utkarsh Mallik"
+
+
+def test_functional_test_cases_are_well_formed():
+    """Deliverable 8: unique ids, every story exists in the backlog, every pytest name is a real test."""
+    import importlib
+    import re
+    tc = importlib.import_module("make_test_cases")
+    ids = [c[0] for c in tc.CASES]
+    assert len(ids) == len(set(ids))
+    stories = {s["id"] for s in STORIES}
+    real = set(re.findall(r"^def (test_\w+)", "\n".join(p.read_text(encoding="utf-8")
+                                                        for p in (ROOT / "tests").glob("test_*.py")), re.M))
+    for c in tc.CASES:
+        assert c[2] in stories, c[0]
+        if isinstance(c[4], list):
+            assert c[4][0] == tc.A
+            missing = [n for n in c[4][1:] if n not in real]
+            assert not missing, (c[0], missing)
+        else:
+            assert callable(c[6]), c[0]

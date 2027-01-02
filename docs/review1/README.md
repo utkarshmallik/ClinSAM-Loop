@@ -9,6 +9,8 @@
 | – | `PROGRESS.md` | Review 1 progress tracker: what is done, results, what is left, what to show |
 | 5 | `05_Architecture_Document.docx` | Style comparison, HLD, LLD, 6 UML/DFD diagrams with legends, alternatives compared |
 | 6 | `06_Functional_Document.docx` | Template sections; features with user stories; every module as input → processing → output |
+| 8 | `08_Functional_Test_Cases.xlsx` | 39 test cases in the college template (automated + experiment checks), summary, every pytest result |
+| 8 | `08_Result_Analysis.docx` | Results vs baselines and Table I, per-image analysis, external test, energy, threats to validity |
 
 All of them are generated. Edit the data, not the outputs:
 
@@ -23,6 +25,10 @@ python docs/review1/tools/make_planning.py
 python docs/review1/tools/make_diagrams.py
 python docs/review1/tools/make_arch_doc.py
 python docs/review1/tools/make_functional_doc.py
+python -m pytest -q --junitxml=results/tests/pytest_junit.xml
+python scripts/analyse_results.py
+python docs/review1/tools/make_test_cases.py
+python docs/review1/tools/make_result_analysis.py
 ```
 
 Results stay `[PENDING – run notebooks/colab_run.ipynb]` until `results/` has them. Fill in the numbers after the Colab run, not before.

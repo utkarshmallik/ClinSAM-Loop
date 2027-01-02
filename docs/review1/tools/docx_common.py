@@ -145,6 +145,11 @@ def table(doc, header, rows, widths=None, size=10, highlight_rows=(), caption=No
     for row in t.rows:                     # never split a row across pages
         cs = OxmlElement("w:cantSplit")
         row._tr.get_or_add_trPr().append(cs)
+    if len(t.rows) <= 15:                  # keep short tables on one page
+        for row in t.rows[:-1]:
+            for c in row.cells:
+                for p in c.paragraphs:
+                    p.paragraph_format.keep_with_next = True
     # repeat header row on each page
     trpr = t.rows[0]._tr.get_or_add_trPr()
     h = OxmlElement("w:tblHeader")
@@ -162,7 +167,8 @@ def figure(doc, name, caption, width_cm=16.0):
     p = doc.add_paragraph()
     p.alignment = WD_ALIGN_PARAGRAPH.CENTER
     p.paragraph_format.keep_with_next = True
-    p.add_run().add_picture(str(FIG / name), width=Cm(width_cm))
+    path = Path(name) if Path(name).is_absolute() else FIG / name   # figures/ or any file, e.g. results/
+    p.add_run().add_picture(str(path), width=Cm(width_cm))
     c = para(doc, caption, size=10, italic=True, align="center", after=8)
     return c
 

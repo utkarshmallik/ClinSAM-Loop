@@ -9,7 +9,7 @@ Status on 2 Jan 2027. Review 1 is on 9 Jan 2027 (7 days left). Every number belo
 | Epics (research objectives) | 2 (E1, E2) | 5 | 40% | E1 and E2 implemented and run on real data; E3–E5 are Sprints 2–3 |
 | Backlog user stories | 13 | 28 | 46% | Sprint 1 stories with real results (US1.1–1.6, US2.1–2.7); the 2 "Won't" stories are not counted |
 | Sprint 1 stories | 13 | 15 | 87% | Not yet: US1.7 (PH2, optional) and US2.8 (demo not yet run on the real data) |
-| Review 1 deliverables | 7 | 15 | 47% | 12 deliverables + PPT + Handbook + Validation Form (table in section 3) |
+| Review 1 deliverables | 8 | 15 | 53% | 12 deliverables + PPT + Handbook + Validation Form (table in section 3) |
 
 Sprint 1 must show at least 20% of the overall objectives. At 2 of 5 epics and 13 of 28 stories, we are well above that.
 
@@ -20,7 +20,7 @@ Sprint 1 must show at least 20% of the overall objectives. At 2 of 5 epics and 1
 **Code (about 2,400 lines)**
 - `src/clinsam/`: data, SAM 2 wrapper, cache, U-Net, AuxOL online learner, metrics, stream, plots, carbon.
 - `scripts/`: prepare → cache → baseline → stream.
-- 11 configs. 84 CPU tests pass (3 skipped).
+- 11 configs. 88 CPU tests: 86 pass, 2 skipped (torchvision and Gradio exist only on Colab); `results/tests/`.
 - `notebooks/colab_run.ipynb`: one resumable Colab pipeline.
 - `app/demo.py`: the Gradio demo.
 
@@ -59,7 +59,7 @@ The official code needed a one-line NumPy compatibility fix to run on Colab. The
 | 5 | Architecture document | ✅ Done (15 pages) | Fill its baseline table from `results/` |
 | 6 | Functional document | ✅ Done (11 pages) | Fill its results table from `results/` |
 | 7 | Implementation + demo | 🟡 Code done, results in | Run `app/demo.py` once on the real data and rehearse |
-| 8 | Functional test cases + result analysis | ❌ Not started | From the college template; results now exist |
+| 8 | Functional test cases + result analysis (`08_Functional_Test_Cases.xlsx`, `08_Result_Analysis.docx`) | ✅ Done | 39 test cases: 35 pass (4 with a note), 1 partial, 3 not run (ISIC, live demo, PH2) |
 | 9 | Sprint retrospective | ❌ Not started | Team's own reflections go in; we can draft the structure |
 | 10 | RRL declaration | ❌ Not started | Claim RRL 4 (evidence below) |
 | 11 | Research article draft (IEEE) | ❌ Not started | Problem, related work, method, preliminary results |
@@ -89,7 +89,7 @@ The official code needed a one-line NumPy compatibility fix to run on Colab. The
 6. **Engineering quality.**
    - SAM runs once and its logits are cached, so every experiment repeats in minutes.
    - The pipeline is resumable and survived two Colab disconnects.
-   - 84 automated tests, and the whole run is one Colab notebook.
+   - 88 automated tests and 39 functional test cases, and the whole run is one Colab notebook.
    - We documented the paper-vs-code differences of AuxOL and fixed a bug that stopped the official code running.
 7. **Sustainability.** All Sprint 1 GPU work used 0.105 kWh (0.0174 kg CO2-eq), as measured by CodeCarbon.
 8. **Architecture.** HLD/LLD plus 6 UML/DFD diagrams with legends, and a style comparison (modular monolith vs microservices, event-driven and serverless).
@@ -103,7 +103,7 @@ The official code needed a one-line NumPy compatibility fix to run on Colab. The
 | When | What |
 |---|---|
 | 3 Jan | Fill the [PENDING] numbers in docs 5–6 and update the backlog statuses; run the demo once on real data |
-| 3–4 Jan | Deliverable 8 (test cases + result analysis), 10 (RRL), 12 (carbon log) |
+| 3–4 Jan | Deliverable 10 (RRL), 12 (carbon log); deliverable 8 is done |
 | 4–6 Jan | Deliverable 11 (IEEE article draft), PPT |
 | 5–6 Jan | Handbook, Validation Form (guide's signature), retrospective (team writes its reflections) |
 | Any day a GPU is free | ISIC stream (needs ~5 GB more Drive space first) |

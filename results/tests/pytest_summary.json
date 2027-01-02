@@ -1,0 +1,11 @@
+{
+  "tests": "88",
+  "failures": "0",
+  "errors": "0",
+  "skipped": "2",
+  "time": "61.481",
+  "timestamp": "2027-01-02T21:35:26.107473+05:30",
+  "passed": 86,
+  "failed": 0,
+  "skipped_n": 2
+}
