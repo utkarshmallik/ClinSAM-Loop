@@ -27,6 +27,8 @@ The same code also runs **SAM-H**, the original SAM's largest model. We need tha
 
 If the model predicts nothing at all, HD would be infinite. AuxOL caps it at the image's diagonal length, and so do we. We checked our HD and HD95 against MONAI, the library AuxOL uses: they agree to within 0.0001 pixels.
 
+**Made faster for ISIC (2 Jan 2027).** ISIC photos are big (median 7 megapixels, up to 31). The first version measured distances over the whole image, which took about 9 s per mask pair on a 24-megapixel image, and we score 3 masks per image. Now it works only inside the box around both masks, and it finds the nearest outline point with a k-d tree (a search structure over the outline points). The numbers are exactly the same: a test compares the two methods, including masks that touch the image edge. It now takes about 0.6 s per pair. The Kvasir results did not change and were not re-run.
+
 ## Where the numbers will come from
 Nothing is scored yet. Real results appear once the Colab notebook runs:
 - `results/baseline/sam2.1-hiera-small_<dataset>_summary.json` (SAM 2 alone)

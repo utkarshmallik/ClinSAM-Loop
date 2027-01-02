@@ -97,6 +97,8 @@ ISIC 2018 zip URLs for Sprint 1 (from the challenge page):
 - `https://isic-archive.s3.amazonaws.com/challenges/2018/ISIC2018_Task1-2_Test_Input.zip` (2.2 GB)
 - `https://isic-archive.s3.amazonaws.com/challenges/2018/ISIC2018_Task1_Test_GroundTruth.zip` (9 MB)
 
+> **ISIC on Colab (steps 1-3, then 13-19):** nothing to upload. Step 13 downloads the four zips above straight from the ISIC archive to Colab's local disk, checks their sizes and unzips them. Only the prepared data goes to Drive: `MyDrive/clinsam/data/isic2018_valtest/` (images and masks, 2.6 GB). Step 15 writes the SAM 2 cache to `MyDrive/clinsam/cache/sam2.1-hiera-small/isic2018_valtest/` (about 3-4.5 GB), and step 17 saves the U-Net checkpoints to `MyDrive/clinsam/checkpoints/` (3 files, 70 MB each). **Have about 8 GB of free Drive space.** Step 13 checks it and stops early if there isn't enough. Every ISIC mask gives one box (8-connected component, smallest side at least 16 px).
+
 > **ISIC split choice:** Sprint 1 streams the ISIC 2018 **validation + test** images (1,100). They have public ground truth and fit a free 15 GB Google Drive. The training input alone is 10.4 GB. Because SAM 2 is frozen and the U-Net learns online, no training split is needed. PH2 (from the unofficial mirror) is an optional external test for the ISIC stream in Sprint 1. Results on it are labelled as coming from the mirror.
 
 > **CVC-ClinicDB:** the 62 test images in the PraNet TestDataset are the Kvasir stream's external test in Sprint 1, so no separate CVC-ClinicDB download is needed. They are frames from colonoscopy videos, so neighbouring frames look alike and 62 frames count for less than 62 independent images. Treat the external-test number as indicative.

@@ -309,6 +309,9 @@ def test_run_stream_script_end_to_end(tmp_path):
     assert row["part"] == "toyA" and float(row["auxol_dice_table1"]) == 93.0
     assert json.loads((rep / "summary.json").read_text())["per_seed"]["7"]["stream"]["per_dataset"]
     assert (tmp_path / "ck" / "toy_exp" / "s1" / "seed1.pt").exists()
+    # only the example images' masks are kept (at most 3 best + 1 worst), not one per image
+    with np.load(out / "seed0_masks.npz") as z:
+        assert 1 <= len(json.loads(str(z["meta"]))) <= 4
     # resume: a second run reuses the finished seeds and gives the same summary
     before = json.loads((out / "summary.json").read_text())
     r2 = subprocess.run(cmd, capture_output=True, text=True)

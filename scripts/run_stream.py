@@ -83,11 +83,22 @@ def make_source(ref: str, data_root: Path, cache_root: Path, bb: str, limit: int
     return src
 
 
-def pick_examples(rows, masks, sources, n_best=3, n_worst=1):
+def example_rows(rows, n_best=3, n_worst=1):
     """Images where ours gained most over SAM-in-boxes, plus the biggest loss (honest view)."""
-    by_ref = {s.ref: s for s in sources}
     diff = sorted(rows, key=lambda r: r["gain_dice"])
-    chosen = diff[::-1][:n_best] + [r for r in diff[:n_worst] if r["gain_dice"] < 0]
+    return diff[::-1][:n_best] + [r for r in diff[:n_worst] if r["gain_dice"] < 0]
+
+
+def example_masks(rows, masks):
+    """Only the masks the example figure needs. Saving every fused mask would make seed*_masks.npz
+    hundreds of MB on large images (ISIC), too big for results/ in git."""
+    keep = {(r["dataset"], r["name"]) for r in example_rows(rows)}
+    return {k: v for k, v in masks.items() if k in keep}
+
+
+def pick_examples(rows, masks, sources, n_best=3, n_worst=1):
+    by_ref = {s.ref: s for s in sources}
+    chosen = example_rows(rows, n_best, n_worst)
     out = []
     from clinsam.cache import box_mask, load_entry
     for r in chosen:
@@ -175,6 +186,7 @@ def run_one_stream(cfg, stream, args, lcfg, bb):
               f"U-Net alone {a['unet']['dice']['mean']:.4f}")
         per_seed[str(seed)] = summ
         per_seed_rows[seed] = rows
+        masks = example_masks(rows, masks)
         save_masks(masks, f_masks)
         f_sum.write_text(json.dumps({"limit": args.limit, "learner": asdict(lcfg), "summary": summ}, indent=2))
         if first is None:

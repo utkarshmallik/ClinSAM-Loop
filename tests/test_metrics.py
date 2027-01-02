@@ -93,3 +93,29 @@ def test_hd_matches_monai_when_available():
         ref95 = float(monai_metrics.compute_hausdorff_distance(A, B, percentile=95))
         assert hd(a, b) == pytest.approx(ref, abs=1e-4)
         assert hd95(a, b) == pytest.approx(ref95, abs=1e-4)
+
+
+def test_hd_matches_full_image_distance_transform():
+    """The fast HD (bounding-box crop + k-d tree) equals a plain whole-image EDT, incl. masks on the border."""
+    from scipy import ndimage
+
+    def edt_hd(a, b, pc):
+        a, b = a > 0, b > 0
+        ea, eb = a ^ ndimage.binary_erosion(a), b ^ ndimage.binary_erosion(b)
+        d1 = ndimage.distance_transform_edt(~eb)[ea]
+        d2 = ndimage.distance_transform_edt(~ea)[eb]
+        return max(d1.max(), d2.max()) if pc is None else max(np.percentile(d1, pc), np.percentile(d2, pc))
+
+    rng = np.random.default_rng(0)
+    for _ in range(40):
+        h, w = rng.integers(10, 120, 2)
+        a = rng.random((h, w)) < rng.uniform(0.05, 0.6)
+        b = ndimage.binary_dilation(rng.random((h, w)) < 0.05, iterations=int(rng.integers(1, 4)))
+        a[0, :] = True                                       # touches the image border
+        if not b.any():
+            b[h // 2, w // 2] = True
+        for pc in (None, 95):
+            assert hausdorff(a, b, pc, clip_to_diagonal=False) == pytest.approx(edt_hd(a, b, pc), abs=1e-9)
+        m = all_metrics(a, b)
+        assert m["hd"] == pytest.approx(min(edt_hd(a, b, None), np.hypot(h, w)))
+        assert m["hd95"] == pytest.approx(min(edt_hd(a, b, 95), np.hypot(h, w)))

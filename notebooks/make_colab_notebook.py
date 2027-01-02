@@ -280,17 +280,31 @@ New session? Run steps 1–3 first. The 10.4 GB ISIC training set is not used in
 """)
 
 code("""
-# 13. ISIC 2018 Task 1 validation + test from the ISIC archive (CC-0): 2.4 GB of zips on the local disk
+# 13. ISIC 2018 Task 1 validation + test, downloaded here from the official ISIC archive (CC-0). Nothing to
+# upload: the four zips (2.4 GB) go to Colab's local disk, and only the prepared images + masks (2.6 GB) are
+# written to Drive. With the SAM 2 cache (step 15, about 3-4.5 GB) and 3 U-Net checkpoints (0.2 GB),
+# ISIC needs about 8 GB of free Drive space. This cell checks that before writing anything.
+isic_cached = any(CACHE.glob("*/isic2018_valtest/meta.json"))
+need_gb = (0 if prepared("isic2018_valtest") else 2.7) + (0 if isic_cached else 4.5) + 0.3
+free_gb = shutil.disk_usage(DRIVE).free / 1e9
+print(f"Drive: {free_gb:.1f} GB free, ISIC still needs about {need_gb:.1f} GB")
+assert free_gb >= need_gb or LIMIT, (f"Free up Drive space first (need ~{need_gb:.1f} GB, have {free_gb:.1f} GB). "
+                                     "Safe to delete: MyDrive/clinsam/raw/*.zip and the Trash (empty it).")
 if prepared("isic2018_valtest"):
     print("ISIC 2018 val + test already prepared")
 else:
     base = "https://isic-archive.s3.amazonaws.com/challenges/2018/"
-    zips = ["ISIC2018_Task1-2_Validation_Input.zip", "ISIC2018_Task1_Validation_GroundTruth.zip",
-            "ISIC2018_Task1-2_Test_Input.zip", "ISIC2018_Task1_Test_GroundTruth.zip"]
+    zips = {"ISIC2018_Task1-2_Validation_Input.zip": 239_231_159,       # 100 .jpg images
+            "ISIC2018_Task1_Validation_GroundTruth.zip": 759_706,       # 100 *_segmentation.png masks
+            "ISIC2018_Task1-2_Test_Input.zip": 2_370_457_338,           # 1,000 .jpg images
+            "ISIC2018_Task1_Test_GroundTruth.zip": 9_680_101}           # 1,000 *_segmentation.png masks
     dst = LOCAL_RAW / "isic2018"
     run(f"rm -rf {dst} && mkdir -p {dst}")
-    for z in zips:
-        run(f"wget -q -c {base}{z} -O {LOCAL}/{z} && unzip -q -o {LOCAL}/{z} -d {dst}")
+    for z, nbytes in zips.items():
+        if not size_ok(LOCAL / z, nbytes):
+            run(f"wget -q -c {base}{z} -O {LOCAL}/{z}")
+        assert size_ok(LOCAL / z, nbytes), f"{z}: incomplete download, run this cell again"
+        run(f"unzip -q -o {LOCAL}/{z} -d {dst} && rm {LOCAL}/{z}")
     run(f"python scripts/prepare_data.py --config configs/datasets/isic2018_valtest.yaml --raw-root {LOCAL_RAW} "
         f"--data-root {DATA} --summary-dir {RES}/data --overwrite")
 """)
@@ -330,7 +344,8 @@ else:
 
 code("""
 # 17. ClinSAM-Loop stream on ISIC 2018 val + test, 3 orders (+ PH2 external test if prepared).
-# The longest step: large images make the HD metrics slow. Finished orders are kept if the session stops.
+# ISIC images are large (median 7 MP, up to 31 MP). Progress prints every 100 images; a finished order is
+# kept on Drive, so after a disconnect run steps 1-3 and this cell again and it carries on.
 run(f"python scripts/run_stream.py --experiment configs/experiments/clinsam_stream.yaml --streams isic2018 "
     f"{COMMON} --ckpt-dir {CKPT} --results {RES} {L}")
 """)
