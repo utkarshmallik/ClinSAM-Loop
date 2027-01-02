@@ -1,0 +1,57 @@
+{
+  "tag": "sam-vit_h_pranet_test_CVC-ClinicDB",
+  "n_images": 62,
+  "metrics": {
+    "dice": {
+      "mean": 0.9233463586130713,
+      "std": 0.1249285353340666,
+      "n": 62
+    },
+    "iou": {
+      "mean": 0.8721564919007209,
+      "std": 0.13026404201566205,
+      "n": 62
+    },
+    "hd": {
+      "mean": 16.249293235922934,
+      "std": 19.455097144343046,
+      "n": 62
+    },
+    "hd95": {
+      "mean": 11.311587037395475,
+      "std": 15.626003578044108,
+      "n": 62
+    }
+  },
+  "metrics_cropped_to_boxes": {
+    "dice": {
+      "mean": 0.9261243201614293,
+      "std": 0.12489460883675617,
+      "n": 62
+    },
+    "iou": {
+      "mean": 0.8769635883106768,
+      "std": 0.1298448444375721,
+      "n": 62
+    },
+    "hd": {
+      "mean": 16.12629095768732,
+      "std": 19.42722860046437,
+      "n": 62
+    },
+    "hd95": {
+      "mean": 11.127347989305466,
+      "std": 15.548905013445163,
+      "n": 62
+    }
+  },
+  "units": {
+    "dice": "fraction 0-1",
+    "iou": "fraction 0-1",
+    "hd": "pixels",
+    "hd95": "pixels"
+  },
+  "experiment": "auxol_repro_samh",
+  "backbone": "sam-vit_h",
+  "dataset": "pranet_test/CVC-ClinicDB"
+}

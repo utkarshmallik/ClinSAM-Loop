@@ -1,0 +1,57 @@
+{
+  "tag": "sam-vit_h_pranet_test_ETIS-LaribPolypDB",
+  "n_images": 196,
+  "metrics": {
+    "dice": {
+      "mean": 0.9262909554701224,
+      "std": 0.057869081749261614,
+      "n": 196
+    },
+    "iou": {
+      "mean": 0.8675856036676871,
+      "std": 0.09120774524614635,
+      "n": 196
+    },
+    "hd": {
+      "mean": 32.68496974339487,
+      "std": 36.32275401588312,
+      "n": 196
+    },
+    "hd95": {
+      "mean": 23.526359512894476,
+      "std": 27.417892518166852,
+      "n": 196
+    }
+  },
+  "metrics_cropped_to_boxes": {
+    "dice": {
+      "mean": 0.9308860203944102,
+      "std": 0.05652512213571897,
+      "n": 196
+    },
+    "iou": {
+      "mean": 0.8753958696279592,
+      "std": 0.08925791303931123,
+      "n": 196
+    },
+    "hd": {
+      "mean": 30.63712475679436,
+      "std": 33.25240311198476,
+      "n": 196
+    },
+    "hd95": {
+      "mean": 21.58238205032149,
+      "std": 23.988500840024617,
+      "n": 196
+    }
+  },
+  "units": {
+    "dice": "fraction 0-1",
+    "iou": "fraction 0-1",
+    "hd": "pixels",
+    "hd95": "pixels"
+  },
+  "experiment": "auxol_repro_samh",
+  "backbone": "sam-vit_h",
+  "dataset": "pranet_test/ETIS-LaribPolypDB"
+}

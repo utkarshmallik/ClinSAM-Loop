@@ -1,0 +1,3 @@
+experiment,backbone,dataset,n,dice_mean,dice_std,iou_mean,iou_std,hd_mean,hd_std,hd95_mean,hd95_std,box_dice_mean,box_dice_std,box_iou_mean,box_iou_std,box_hd_mean,box_hd_std,box_hd95_mean,box_hd95_std
+sam2_baseline,sam2.1-hiera-small,kvasir,1000,0.946969,0.041435,0.901795,0.064419,68.369997,109.881024,23.15615,28.155169,0.947489,0.041042,0.90269,0.063855,68.296114,109.915532,23.068007,28.156208
+sam2_baseline,sam2.1-hiera-small,pranet_test/CVC-ClinicDB,62,0.940084,0.03496,0.888844,0.058217,16.598581,19.172299,11.565389,14.354002,0.94161,0.034377,0.891506,0.057298,16.567262,19.173326,11.479716,14.272076

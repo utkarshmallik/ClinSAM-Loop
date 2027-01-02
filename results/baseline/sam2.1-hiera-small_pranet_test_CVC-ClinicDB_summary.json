@@ -1,0 +1,57 @@
+{
+  "tag": "sam2.1-hiera-small_pranet_test_CVC-ClinicDB",
+  "n_images": 62,
+  "metrics": {
+    "dice": {
+      "mean": 0.9400841105911248,
+      "std": 0.034960204502381055,
+      "n": 62
+    },
+    "iou": {
+      "mean": 0.888843751906242,
+      "std": 0.05821653435619785,
+      "n": 62
+    },
+    "hd": {
+      "mean": 16.598581131970565,
+      "std": 19.172299208405512,
+      "n": 62
+    },
+    "hd95": {
+      "mean": 11.565389450179172,
+      "std": 14.35400195454115,
+      "n": 62
+    }
+  },
+  "metrics_cropped_to_boxes": {
+    "dice": {
+      "mean": 0.9416101629469495,
+      "std": 0.03437676440977123,
+      "n": 62
+    },
+    "iou": {
+      "mean": 0.8915057227064656,
+      "std": 0.05729846238486857,
+      "n": 62
+    },
+    "hd": {
+      "mean": 16.567261589718363,
+      "std": 19.173326029013754,
+      "n": 62
+    },
+    "hd95": {
+      "mean": 11.479715786011885,
+      "std": 14.272076221205651,
+      "n": 62
+    }
+  },
+  "units": {
+    "dice": "fraction 0-1",
+    "iou": "fraction 0-1",
+    "hd": "pixels",
+    "hd95": "pixels"
+  },
+  "experiment": "sam2_baseline",
+  "backbone": "sam2.1-hiera-small",
+  "dataset": "pranet_test/CVC-ClinicDB"
+}

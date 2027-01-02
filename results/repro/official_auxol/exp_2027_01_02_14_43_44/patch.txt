@@ -1,0 +1,15 @@
+diff --git a/metric.py b/metric.py
+index c1fc03d..19821e0 100644
+--- a/metric.py
++++ b/metric.py
+@@ -10,8 +10,8 @@ from argparse import  Namespace
+ 
+ def  calc_dice(pred,gt):
+     assert pred.max()<=1 and gt.max()<=1
+-    pred=np.reshape(pred,newshape=(1,-1))
+-    gt=np.reshape(gt,newshape=(1,-1))
++    pred=np.reshape(pred,(1,-1))
++    gt=np.reshape(gt,(1,-1))
+     smooth = 1
+     intersection = (pred*gt).sum()
+     return (2. * intersection + smooth) / (pred.sum() + gt.sum() + smooth)

@@ -1,0 +1,1 @@
+exp_2027_01_02_14_43_44_dir[Polyp]_mode[SAM]_queue[32]_prompt[bbox]_dicePercent[1.0]_interval[1]_fourChannel[1]_bilinear[True]_both_noise[0.0]_promptNoise[0.0]_promptNoiseType[lrud]

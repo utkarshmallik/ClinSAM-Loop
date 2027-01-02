@@ -1,0 +1,238 @@
+{
+  "experiment": "auxol_repro_samh",
+  "stream": "kvasir_only",
+  "backbone": "sam-vit_h",
+  "datasets": [
+    "pranet_test/Kvasir"
+  ],
+  "order": "sorted",
+  "seeds": [
+    1234
+  ],
+  "limit": null,
+  "learner": {
+    "unet": "unet",
+    "unet_base": 64,
+    "bilinear": true,
+    "pretrained": false,
+    "fourth_channel": "binary",
+    "crop_size": 128,
+    "crop_resize": "pil",
+    "loss": "structure_code",
+    "replacement": "fifo",
+    "batch_size": 32,
+    "lr": 0.0005,
+    "weight_decay": 0.0005,
+    "steps_per_box": 1,
+    "alpha_step": 0.05,
+    "alpha_k": 5,
+    "alpha_init": 1.0,
+    "frozen_bn": "eval"
+  },
+  "protocol": "prequential: each image scored before learning from it; external tests with the U-Net frozen",
+  "baselines": {
+    "sam": "SAM whole-image mask, as AuxOL Table I",
+    "sambox": "SAM cut to its boxes = ours at alpha 1; gains (gain_vs_sambox) are measured against this"
+  },
+  "across_seeds": {
+    "sam_dice": {
+      "mean": 0.9166556392597113,
+      "std": 0.0,
+      "n_seeds": 1,
+      "per_seed": [
+        0.9166556392597113
+      ]
+    },
+    "sam_iou": {
+      "mean": 0.870091388758048,
+      "std": 0.0,
+      "n_seeds": 1,
+      "per_seed": [
+        0.870091388758048
+      ]
+    },
+    "sam_hd": {
+      "mean": 68.37650018949849,
+      "std": 0.0,
+      "n_seeds": 1,
+      "per_seed": [
+        68.37650018949849
+      ]
+    },
+    "sam_hd95": {
+      "mean": 29.28330484901278,
+      "std": 0.0,
+      "n_seeds": 1,
+      "per_seed": [
+        29.28330484901278
+      ]
+    },
+    "sambox_dice": {
+      "mean": 0.9177346963323946,
+      "std": 0.0,
+      "n_seeds": 1,
+      "per_seed": [
+        0.9177346963323946
+      ]
+    },
+    "sambox_iou": {
+      "mean": 0.8718736734477568,
+      "std": 0.0,
+      "n_seeds": 1,
+      "per_seed": [
+        0.8718736734477568
+      ]
+    },
+    "sambox_hd": {
+      "mean": 68.0088499695868,
+      "std": 0.0,
+      "n_seeds": 1,
+      "per_seed": [
+        68.0088499695868
+      ]
+    },
+    "sambox_hd95": {
+      "mean": 28.72216036600129,
+      "std": 0.0,
+      "n_seeds": 1,
+      "per_seed": [
+        28.72216036600129
+      ]
+    },
+    "ours_dice": {
+      "mean": 0.9232244111095114,
+      "std": 0.0,
+      "n_seeds": 1,
+      "per_seed": [
+        0.9232244111095114
+      ]
+    },
+    "ours_iou": {
+      "mean": 0.8816795882176954,
+      "std": 0.0,
+      "n_seeds": 1,
+      "per_seed": [
+        0.8816795882176954
+      ]
+    },
+    "ours_hd": {
+      "mean": 64.0756949773926,
+      "std": 0.0,
+      "n_seeds": 1,
+      "per_seed": [
+        64.0756949773926
+      ]
+    },
+    "ours_hd95": {
+      "mean": 25.563124637068913,
+      "std": 0.0,
+      "n_seeds": 1,
+      "per_seed": [
+        25.563124637068913
+      ]
+    },
+    "gain_vs_sambox_dice": {
+      "mean": 0.005489714777116678,
+      "std": 0.0,
+      "n_seeds": 1,
+      "per_seed": [
+        0.005489714777116678
+      ]
+    }
+  },
+  "external_across_seeds": {},
+  "per_seed": {
+    "1234": {
+      "stream": {
+        "all": {
+          "sam": {
+            "dice": {
+              "mean": 0.9166556392597113,
+              "std": 0.1600740123901879,
+              "n": 100
+            },
+            "iou": {
+              "mean": 0.870091388758048,
+              "std": 0.16582064261392418,
+              "n": 100
+            },
+            "hd": {
+              "mean": 68.37650018949849,
+              "std": 115.11081275872945,
+              "n": 100
+            },
+            "hd95": {
+              "mean": 29.28330484901278,
+              "std": 60.51206941381892,
+              "n": 100
+            }
+          },
+          "sambox": {
+            "dice": {
+              "mean": 0.9177346963323946,
+              "std": 0.15986228869749908,
+              "n": 100
+            },
+            "iou": {
+              "mean": 0.8718736734477568,
+              "std": 0.1653848607641087,
+              "n": 100
+            },
+            "hd": {
+              "mean": 68.0088499695868,
+              "std": 115.83633667706285,
+              "n": 100
+            },
+            "hd95": {
+              "mean": 28.72216036600129,
+              "std": 61.056925870574105,
+              "n": 100
+            }
+          },
+          "ours": {
+            "dice": {
+              "mean": 0.9232244111095114,
+              "std": 0.1605573435824864,
+              "n": 100
+            },
+            "iou": {
+              "mean": 0.8816795882176954,
+              "std": 0.16635065702790713,
+              "n": 100
+            },
+            "hd": {
+              "mean": 64.0756949773926,
+              "std": 112.60687544344482,
+              "n": 100
+            },
+            "hd95": {
+              "mean": 25.563124637068913,
+              "std": 56.58479479298131,
+              "n": 100
+            }
+          },
+          "unet": {
+            "dice": {
+              "mean": 0.9305346482189855,
+              "std": 0.11662112224791131,
+              "n": 100
+            }
+          },
+          "gain_vs_sambox": {
+            "dice": {
+              "mean": 0.005489714777116678,
+              "std": 0.006221048248783224,
+              "n": 100
+            }
+          },
+          "n_images": 100
+        }
+      },
+      "datasets": [
+        "pranet_test/Kvasir"
+      ],
+      "final_alpha": 0.5900000000000001,
+      "external": {}
+    }
+  }
+}

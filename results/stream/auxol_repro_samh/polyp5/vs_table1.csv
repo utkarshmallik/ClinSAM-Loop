@@ -1,0 +1,6 @@
+part,n_images,sam_dice_ours,sam_dice_table1,sam_dice_diff,auxol_dice_ours,auxol_dice_table1,auxol_dice_diff,sam_hd_ours,sam_hd_table1,auxol_hd_ours,auxol_hd_table1,ours_hd95
+CVC-ClinicDB,62,92.33,92.34,-0.01,92.75,92.67,0.08,16.25,15.04,15.62,15.78,10.77
+CVC-ColonDB,380,90.61,89.88,0.73,93.55,93.73,-0.18,26.41,27.16,16.35,17.4,12.89
+ETIS-LaribPolypDB,196,92.63,92.63,-0.0,94.83,94.74,0.09,32.68,32.69,20.56,24.45,15.33
+Kvasir,100,91.67,90.34,1.33,93.75,93.0,0.75,68.38,39.79,59.65,59.64,21.74
+CVC-300,60,93.04,93.04,-0.0,95.43,95.78,-0.35,14.84,14.84,8.56,8.46,6.5

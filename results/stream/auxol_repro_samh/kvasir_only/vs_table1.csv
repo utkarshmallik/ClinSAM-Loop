@@ -1,0 +1,2 @@
+part,n_images,sam_dice_ours,sam_dice_table1,sam_dice_diff,auxol_dice_ours,auxol_dice_table1,auxol_dice_diff,sam_hd_ours,sam_hd_table1,auxol_hd_ours,auxol_hd_table1,ours_hd95
+Kvasir,100,91.67,90.34,1.33,92.32,93.0,-0.68,68.38,39.79,64.08,59.64,25.56
