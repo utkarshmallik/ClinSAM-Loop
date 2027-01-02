@@ -238,8 +238,10 @@ run(f"python scripts/run_stream.py --experiment configs/experiments/auxol_repro_
 """)
 
 code("""
-# 12. R1: the official AuxOL code, unchanged, with run.sh's SAM settings. Its outputs (predicted masks and
+# 12. R1: the official AuxOL code with run.sh's SAM settings. Its outputs (predicted masks and
 # a figure per image) go to the local disk; only log.txt and the CSVs are copied to Drive.
+# One compatibility patch, nothing else changed: metric.py calls np.reshape(x, newshape=...), a keyword
+# that NumPy 2.x removed, so it is rewritten as np.reshape(x, ...) (same result). Recorded in patch.txt.
 AUX = Path("/content/AuxOL")
 OUT_LOCAL = LOCAL / "auxol_official"
 OUT_DRIVE = RES / "repro" / "official_auxol"
@@ -251,6 +253,9 @@ else:
     if not AUX.exists():
         run(f"git clone -q https://github.com/qianxihaoyue/AuxOL.git {AUX}", cwd=Path("/content"))
     aux_commit = subprocess.run(["git", "-C", str(AUX), "rev-parse", "HEAD"], capture_output=True, text=True).stdout.strip()
+    run(f"sed -i 's/,newshape=/,/' {AUX}/metric.py && git -C {AUX} diff --stat")
+    patch = subprocess.run(["git", "-C", str(AUX), "diff"], capture_output=True, text=True).stdout
+    shutil.rmtree(OUT_LOCAL, ignore_errors=True)   # drop outputs of an earlier failed attempt
     run("pip install -q monai colorlog scikit-image tqdm")
     run(f"ln -sfn {DATA}/TestDatasets {AUX}/TestDatasets && mkdir -p {AUX}/checkpoints "
         f"&& ln -sf {WEIGHTS}/sam_vit_h_4b8939.pth {AUX}/checkpoints/sam_vit_h_4b8939.pth")
@@ -264,6 +269,7 @@ else:
         for f in list(d.glob("*.txt")) + list(d.glob("*.csv")):
             shutil.copy(f, dst / f.name)
         (dst / "auxol_commit.txt").write_text(aux_commit + "\\n")
+        (dst / "patch.txt").write_text(patch)
     run(f"grep -h -i 'dice\\\\|hf' {OUT_DRIVE}/*/log.txt | tail -n 40", check=False)
 """)
 
