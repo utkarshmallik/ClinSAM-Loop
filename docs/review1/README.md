@@ -15,6 +15,7 @@
 | 10 | `10_RRL_Declaration.docx` | RRL 4 claimed, evidence for RRL 1–4, why RRL 5 is not claimed, signature table (blank) |
 | 11 | `11_Research_Article_Draft.docx`, `article/clinsam_loop.tex` | First IEEE-format draft (Word and LaTeX/IEEEtran from one source); compile the .tex on Overleaf |
 | 12 | `12_Carbon_Log.md` | CodeCarbon set-up and the log of the 5 Sprint 1 GPU runs |
+| – | `Review1_PPT.pptx` | 19 slides in the Review 0 style, in the requirements' order; presenter and speaker notes on each slide (needs reference/Review0_PPT.pptx to rebuild) |
 | – | `Project_Handbook.docx`, `Major_Project_Validation_Form.docx` | College forms filled from the brief, backlog and results; personal fields blank (the script prints the list) |
 
 All of them are generated. Edit the data, not the outputs:
@@ -38,6 +39,7 @@ python docs/review1/tools/make_rrl_and_carbon.py
 python docs/review1/tools/make_retrospective.py
 python docs/review1/tools/make_forms.py
 python docs/review1/tools/make_article.py
+python docs/review1/tools/make_ppt.py
 ```
 
 Results stay `[PENDING – run notebooks/colab_run.ipynb]` until `results/` has them. Fill in the numbers after the Colab run, not before.

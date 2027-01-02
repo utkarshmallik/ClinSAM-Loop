@@ -9,7 +9,7 @@ Status on 2 Jan 2027. Review 1 is on 9 Jan 2027 (7 days left). Every number belo
 | Epics (research objectives) | 2 (E1, E2) | 5 | 40% | E1 and E2 implemented and run on real data; E3–E5 are Sprints 2–3 |
 | Backlog user stories | 13 | 28 | 46% | Sprint 1 stories with real results (US1.1–1.6, US2.1–2.7); the 2 "Won't" stories are not counted |
 | Sprint 1 stories | 13 | 15 | 87% | Not yet: US1.7 (PH2, optional) and US2.8 (demo not yet run on the real data) |
-| Review 1 deliverables | 14 | 15 | 93% | 12 deliverables + PPT + Handbook + Validation Form (table in section 3) |
+| Review 1 deliverables | 15 | 15 | 100% (drafted) | 12 deliverables + PPT + Handbook + Validation Form (table in section 3) |
 
 Sprint 1 must show at least 20% of the overall objectives. At 2 of 5 epics and 13 of 28 stories, we are well above that.
 
@@ -64,7 +64,7 @@ The official code needed a one-line NumPy compatibility fix to run on Colab. The
 | 10 | RRL declaration (`10_RRL_Declaration.docx`) | ✅ Done | RRL 4 claimed with evidence for 1–4; signatures blank |
 | 11 | Research article draft (`11_Research_Article_Draft.docx`, `article/clinsam_loop.tex`) | ✅ Drafted | 5 pages, IEEE two-column; 22 references; ISIC marked PENDING; author order and venue for the team to confirm |
 | 12 | Sustainability (`emissions.csv` + `12_Carbon_Log.md`) | ✅ Done | 5 runs, 0.1051 kWh, 0.01740 kg CO2-eq; confirm the Review 0 tool |
-| – | Review PPT | ❌ Not started | 12-slide order from the requirements |
+| – | Review PPT (`Review1_PPT.pptx`) | ✅ Drafted | 19 slides, Review 0 style, presenter on each slide, speaker notes; rehearse |
 | – | Project Handbook (`Project_Handbook.docx`) | 🟡 Drafted | Phones, e-mails and the meeting record left blank: fill in by hand, don't commit that copy |
 | – | Project Validation Form (`Major_Project_Validation_Form.docx`) | 🟡 Drafted | A–F filled; contacts, photos, publication target, signatures blank; the guide signs |
 
