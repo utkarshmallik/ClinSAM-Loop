@@ -6,6 +6,7 @@
 | 1 | `planner_import.csv` | Tasks for MS Planner (buckets, owners, dates, priority, labels, checklist) |
 | 2 | `04_standup_template.md` | OneNote stand-up page template (the team writes the stand-ups themselves) |
 | 3 | `03_sprint_plan.xlsx` | Sprint 1 tasks (29 Dec 2026 – 9 Jan 2027), release plan for Sprints 2–3, timeline |
+| – | `PROGRESS.md` | Review 1 progress tracker: what is done, results, what is left, what to show |
 | 5 | `05_Architecture_Document.docx` | Style comparison, HLD, LLD, 6 UML/DFD diagrams with legends, alternatives compared |
 | 6 | `06_Functional_Document.docx` | Template sections; features with user stories; every module as input → processing → output |
 
