@@ -15,6 +15,10 @@ What it computes, per stream:
 - single-box vs multi-box images;
 - a paired Wilcoxon signed-rank test (ours vs SAM in boxes, per image) and a bootstrap 95%
   confidence interval of the mean gain (10,000 resamples, fixed seed).
+
+With several stream orders, the headline statistics ("mean_over_orders") use ONE value per image:
+the image's gain averaged over the orders. Pooling the orders would count each image once per order
+and overstate the evidence. Per-order statistics are kept as a secondary check.
 """
 
 from __future__ import annotations
@@ -72,6 +76,16 @@ def analyse(df: pd.DataFrame) -> dict:
     return out
 
 
+def mean_over_orders(frames: list[pd.DataFrame]) -> pd.DataFrame:
+    """One row per image: metrics averaged over stream orders (the same images in each order)."""
+    key = ["dataset", "name"] if "dataset" in frames[0] else ["name"]
+    cols = ["sambox_dice", "ours_dice", "n_boxes"]
+    stacked = pd.concat([f[key + cols] for f in frames])
+    out = stacked.groupby(key, as_index=False)[cols].mean()
+    assert len(out) == len(frames[0]), "stream orders do not contain the same images"
+    return out
+
+
 def seeds_of(folder: Path) -> list[Path]:
     return sorted(folder.glob("seed*_per_image.csv"))
 
@@ -85,11 +99,20 @@ def main() -> None:
 
     for folder in sorted(p for p in (res / "stream").glob("*/*") if p.is_dir()):
         key = f"{folder.parent.name}/{folder.name}"
-        per_seed = {p.name.split("_")[0]: analyse(pd.read_csv(p)) for p in seeds_of(folder)}
+        files = seeds_of(folder)
+        per_seed = {p.name.split("_")[0]: analyse(pd.read_csv(p)) for p in files}
         summary["streams"][key] = per_seed
+        if len(files) > 1:
+            summary.setdefault("mean_over_orders", {})[key] = analyse(mean_over_orders([pd.read_csv(p) for p in files]))
+        ext_files: dict = {}
         for p in sorted(folder.glob("seed*_external_*.csv")):
             seed, ext = p.stem.split("_external_")
             summary["external"].setdefault(f"{key} -> {ext}", {})[seed] = analyse(pd.read_csv(p))
+            ext_files.setdefault(f"{key} -> {ext}", []).append(p)
+        for k, ps in ext_files.items():
+            if len(ps) > 1:
+                summary.setdefault("external_mean_over_orders", {})[k] = analyse(
+                    mean_over_orders([pd.read_csv(p) for p in ps]))
 
     out_dir = res / "analysis"
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -101,6 +124,10 @@ def main() -> None:
               f"unchanged {s0['unchanged']}, worse {s0['worse']} of {s0['n_images']}; "
               f"gain {s0['mean_gain']:+.4f} (95% CI {s0['gain_ci95'][0]:+.4f} to {s0['gain_ci95'][1]:+.4f}), "
               f"Wilcoxon p = {s0['wilcoxon_p']:.2g}")
+    for key, v in {**summary.get("mean_over_orders", {}), **summary.get("external_mean_over_orders", {})}.items():
+        print(f"{key}, gain averaged over orders (one value per image, n = {v['n_images']}): "
+              f"{v['mean_gain']:+.4f} (95% CI {v['gain_ci95'][0]:+.4f} to {v['gain_ci95'][1]:+.4f}), "
+              f"improved {v['improved']}, worse {v['worse']}, Wilcoxon p = {v['wilcoxon_p']:.2g}")
     print("wrote", out_dir / "summary.json")
 
 

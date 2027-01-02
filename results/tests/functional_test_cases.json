@@ -313,8 +313,8 @@
     "story": "US2.4",
     "title": "The gain is not chance",
     "steps": "python scripts/analyse_results.py\nOpen results/analysis/summary.json.",
-    "expected": "95% confidence interval of the per-image gain above 0 in every stream order.",
-    "actual": "seed0: improved 757, unchanged 87, worse 156 of 1000; mean gain +0.0097 (95% CI +0.0083 to +0.0112); Wilcoxon p = 8.3e-85\nseed1: improved 763, unchanged 54, worse 183 of 1000; mean gain +0.0084 (95% CI +0.0072 to +0.0097); Wilcoxon p = 6.7e-71\nseed2: improved 748, unchanged 60, worse 192 of 1000; mean gain +0.0094 (95% CI +0.0081 to +0.0108); Wilcoxon p = 2.1e-73",
+    "expected": "With one value per image (its gain averaged over the 3 orders, so no image counts twice), the 95% confidence interval of the mean gain is above 0.",
+    "actual": "One value per image (gain averaged over the 3 orders, n = 1000): improved 770, unchanged 64, worse 166; mean gain +0.0092 (95% CI +0.0081 to +0.0103); Wilcoxon p = 3.6e-92.\nCheck within each order:\nseed0: mean gain +0.0097 (95% CI +0.0083 to +0.0112)\nseed1: mean gain +0.0084 (95% CI +0.0072 to +0.0097)\nseed2: mean gain +0.0094 (95% CI +0.0081 to +0.0108)",
     "status": "Pass",
     "info": "Experiment (Colab T4, files in results/). Story US2.4: As a researcher, I want each image scored before the model learns from it, over 3 stream orders, so that the reported gain is fair and not a lucky ordering."
   },
@@ -336,7 +336,7 @@
     "title": "U-Net frozen and tested on unseen CVC-ClinicDB",
     "steps": "Colab step 9 (after each order).\nOpen the same summary.json, key external_across_seeds.",
     "expected": "Dice of SAM 2 alone and of ClinSAM-Loop reported for the external set.",
-    "actual": "pranet_test/CVC-ClinicDB (62 images, U-Net frozen): SAM 2 alone 0.9401; SAM 2 in boxes 0.9416; ClinSAM-Loop 0.9359 \u00b1 0.0064 (per order: 0.9348, 0.9301, 0.9428).\nDifference vs SAM 2 in boxes: -0.0057.",
+    "actual": "pranet_test/CVC-ClinicDB (62 images, U-Net frozen): SAM 2 alone 0.9401; SAM 2 in boxes 0.9416; ClinSAM-Loop 0.9359 \u00b1 0.0064 (per order: 0.9348, 0.9301, 0.9428).\nDifference vs SAM 2 in boxes: -0.0057.\nPer image, averaged over orders: -0.0057 (95% CI -0.0109 to -0.0011); 37 of 62 images worse.\nCVC-ClinicDB comes from another hospital; the U-Net learned only from Kvasir-SEG and is frozen. Making the learner hold up on another site is Epic 5 (Sprint 3).",
     "status": "Pass (see note)",
     "info": "Experiment (Colab T4, files in results/). Story US2.5: As a researcher, I want the U-Net frozen after the stream and tested on an unseen dataset, so that I know whether what it learned transfers."
   },

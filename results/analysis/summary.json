@@ -433,5 +433,99 @@
         }
       }
     }
+  },
+  "mean_over_orders": {
+    "clinsam_sam2/kvasir": {
+      "n_images": 1000,
+      "mean_sambox_dice": 0.947489308,
+      "mean_ours_dice": 0.9566518799999999,
+      "mean_gain": 0.009162572000000003,
+      "median_gain": 0.00815716666666666,
+      "gain_ci95": [
+        0.00814642824166667,
+        0.010286379316666667
+      ],
+      "improved": 770,
+      "unchanged": 64,
+      "worse": 166,
+      "largest_gain": 0.21001933333333334,
+      "largest_loss": -0.09660099999999994,
+      "images_losing_over_0.05": 1,
+      "wilcoxon_p": 3.611595532658652e-92,
+      "by_difficulty": {
+        "good (SAM >= 0.95)": {
+          "n": 613,
+          "mean_sambox": 0.9664568140293637,
+          "mean_gain": 0.005697644371941279
+        },
+        "fair (0.90-0.95)": {
+          "n": 327,
+          "mean_sambox": 0.9334265718654433,
+          "mean_gain": 0.011443416921508659
+        },
+        "poor (< 0.90)": {
+          "n": 60,
+          "mean_sambox": 0.8303465333333333,
+          "mean_gain": 0.032131977777777786
+        }
+      },
+      "by_boxes": {
+        "one box": {
+          "n": 952,
+          "mean_gain": 0.009234130952380955
+        },
+        "two or more boxes": {
+          "n": 48,
+          "mean_gain": 0.007743319444444449
+        }
+      }
+    }
+  },
+  "external_mean_over_orders": {
+    "clinsam_sam2/kvasir -> pranet_test_CVC-ClinicDB": {
+      "n_images": 62,
+      "mean_sambox_dice": 0.9416101290322578,
+      "mean_ours_dice": 0.9358946075268818,
+      "mean_gain": -0.005715521505376335,
+      "median_gain": -0.00538116666666677,
+      "gain_ci95": [
+        -0.010912190860215054,
+        -0.0010620576612903085
+      ],
+      "improved": 23,
+      "unchanged": 2,
+      "worse": 37,
+      "largest_gain": 0.04221900000000012,
+      "largest_loss": -0.080546,
+      "images_losing_over_0.05": 2,
+      "wilcoxon_p": 0.027951143026189642,
+      "by_difficulty": {
+        "good (SAM >= 0.95)": {
+          "n": 32,
+          "mean_sambox": 0.9645093125,
+          "mean_gain": -0.005889781249999993
+        },
+        "fair (0.90-0.95)": {
+          "n": 26,
+          "mean_sambox": 0.926971576923077,
+          "mean_gain": -0.008499487179487172
+        },
+        "poor (< 0.90)": {
+          "n": 4,
+          "mean_sambox": 0.8535672499999999,
+          "mean_gain": 0.01377433333333336
+        }
+      },
+      "by_boxes": {
+        "one box": {
+          "n": 57,
+          "mean_gain": -0.005265713450292383
+        },
+        "two or more boxes": {
+          "n": 5,
+          "mean_gain": -0.010843333333333382
+        }
+      }
+    }
   }
 }

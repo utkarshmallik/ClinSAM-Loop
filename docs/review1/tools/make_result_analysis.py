@@ -233,24 +233,34 @@ def build() -> Path:
 
     heading(doc, "4.3 Per-Image Analysis", 2)
     if ak:
+        mo = an.get("mean_over_orders", {}).get("clinsam_sam2/kvasir")
         rows_ = []
+        if mo:
+            lo, hi = mo["gain_ci95"]
+            rows_.append(["**Mean over 3 orders**", f"**{mo['improved']}**", mo["unchanged"], f"**{mo['worse']}**",
+                          f"**{mo['mean_gain']:+.4f}**", f"**{lo:+.4f} to {hi:+.4f}**", f"**{mo['wilcoxon_p']:.1e}**"])
         for seed, v in ak.items():
             lo, hi = v["gain_ci95"]
             rows_.append([seed.replace("seed", "Order "), v["improved"], v["unchanged"], v["worse"],
                           f"{v['mean_gain']:+.4f}", f"{lo:+.4f} to {hi:+.4f}", f"{v['wilcoxon_p']:.1e}"])
         table(doc, ["Stream order", "Improved", "Unchanged", "Worse", "Mean gain", "95% CI", "Wilcoxon p"],
-              rows_, widths=[2.4, 2.0, 2.2, 1.6, 2.0, 3.4, 2.4], size=9,
-              caption="Table 5. Per-image gain over SAM 2 cut to boxes (1,000 images per order)")
-        para(doc, f"Source: results/analysis/summary.json (scripts/analyse_results.py). \"Unchanged\" means a "
-                  f"gain within ±{an['tie_threshold']}; the 95% CI is a bootstrap of the mean gain (10,000 "
+              rows_, widths=[3.0, 1.8, 2.0, 1.6, 2.0, 3.4, 2.2], size=9, highlight_rows=(0,) if mo else (),
+              caption="Table 5. Per-image gain over SAM 2 cut to boxes (1,000 images)")
+        para(doc, f"Source: results/analysis/summary.json (scripts/analyse_results.py). The first row uses one "
+                  "value per image, its gain averaged over the 3 orders (n = 1,000), so no image is counted more "
+                  "than once; the other rows repeat the test within each order as a check. \"Unchanged\" means "
+                  f"a gain within ±{an['tie_threshold']}; the 95% CI is a bootstrap of the mean gain (10,000 "
                   "resamples); the Wilcoxon signed-rank test is paired per image.", size=9, italic=True)
         v0 = next(iter(ak.values()))
-        para(doc, f"In every order about three images in four improve, and the confidence interval of the mean "
-                  f"gain stays above zero, so the gain is not chance. Some images do get worse: up to "
+        para(doc, (f"Averaged over the three orders, {mo['improved']} of the 1,000 images improve and "
+                   f"{mo['worse']} get worse; the mean gain is {mo['mean_gain']:+.4f} with a 95% confidence "
+                   f"interval of {mo['gain_ci95'][0]:+.4f} to {mo['gain_ci95'][1]:+.4f}, well above zero, so the "
+                   "gain is not chance. Each order on its own gives the same conclusion. " if mo else "")
+                  + f"Some images do get worse: up to "
                   f"{max(v['images_losing_over_0.05'] for v in ak.values())} images per order lose more than "
                   f"0.05 Dice, and the largest single loss is {min(v['largest_loss'] for v in ak.values()):+.3f}. "
                   "These are the cases a clinician would still need to catch, which is the aim of the "
-                  "confidence-aware selection in Sprint 2.", align="justify")
+                  "confidence-aware selection in Sprint 2 (Epic 3).", align="justify")
         names = list(v0["by_difficulty"])
         table(doc, ["SAM 2 in boxes on the image", "Images", "Mean SAM 2 Dice"] +
               [s.replace("seed", "Gain, order ") for s in ak],
@@ -288,20 +298,34 @@ def build() -> Path:
                 (f"{ea[f'seed{i}']['gain_ci95'][0]:+.4f} to {ea[f'seed{i}']['gain_ci95'][1]:+.4f}"
                  if f"seed{i}" in ea else "")]
                for i, (x, u) in enumerate(zip(e["ours_dice"]["per_seed"], un))]
+        em_ = an.get("external_mean_over_orders", {}) if an else {}
+        emo = next(iter(em_.values())) if em_ else None
+        if emo:
+            rws.append(["**Mean over 3 orders**", f4(e["sambox_dice"]["mean"]), f"**{e['ours_dice']['mean']:.4f}**",
+                        f"{sum(un) / len(un):.4f}", f"**{emo['mean_gain']:+.4f}**",
+                        f"**{emo['gain_ci95'][0]:+.4f} to {emo['gain_ci95'][1]:+.4f}**"])
         table(doc, ["U-Net from", "SAM 2 in boxes", "ClinSAM-Loop", "U-Net alone", "Difference", "95% CI"],
-              rws, widths=[2.2, 2.6, 2.6, 2.4, 2.4, 3.6], size=9,
+              rws, widths=[3.0, 2.6, 2.6, 2.4, 2.2, 3.6], size=9, highlight_rows=(len(rws) - 1,) if emo else (),
               caption="Table 7. Frozen learner on 62 unseen CVC-ClinicDB images (Dice)")
-        para(doc, "Source: results/stream/clinsam_sam2/kvasir/summary.json and results/analysis/summary.json.",
+        para(doc, "Source: results/stream/clinsam_sam2/kvasir/summary.json and results/analysis/summary.json. "
+                  "The last row averages each image over the 3 orders (one value per image, n = 62).",
              size=9, italic=True)
-        para(doc, f"After the stream, the U-Net and alpha were frozen and applied to CVC-ClinicDB. Here ClinSAM-Loop "
-                  f"is on average slightly worse than SAM 2 ({e['ours_dice']['mean']:.4f} vs "
-                  f"{e['sambox_dice']['mean']:.4f}); two of the three learners are significantly worse and one "
-                  "is level. Our likely explanation (a hypothesis to test in Sprint 2) is that the frozen alpha "
-                  "is low, so the fused output trusts a U-Net trained only on Kvasir-SEG images, which differ "
-                  "from CVC-ClinicDB in resolution and appearance. The learner helps in the domain it learns in, "
-                  "but its benefit does not transfer for free. This motivates two Sprint 2 directions: letting "
-                  "alpha return towards SAM 2 when the U-Net is uncertain, and the confidence-aware selection of "
-                  "Epic 3.", align="justify")
+        para(doc, "What was done: after each Kvasir-SEG stream, the U-Net and alpha were frozen (no more learning, "
+                  "no corrections) and the system was applied to CVC-ClinicDB. These images were collected at a "
+                  "different hospital (Hospital Clínic, Barcelona [5]) from Kvasir-SEG (Vestre Viken Health Trust, "
+                  "Norway [4]), with different equipment, resolution and appearance.", align="justify")
+        para(doc, f"What happened: ClinSAM-Loop is slightly worse than SAM 2 on these images "
+                  f"({e['ours_dice']['mean']:.4f} vs {e['sambox_dice']['mean']:.4f}"
+                  + (f"; averaged per image, {emo['mean_gain']:+.4f}, 95% CI {emo['gain_ci95'][0]:+.4f} to "
+                     f"{emo['gain_ci95'][1]:+.4f}, {emo['worse']} of 62 images worse" if emo else "")
+                  + "). So the drop is small but real, and we report it as a finding.", align="justify")
+        para(doc, "Why: the U-Net learned only from Kvasir-SEG, and the frozen alpha is low, so the fused output "
+                  "relies mostly on that U-Net. On images from another hospital it is outside what it learned, and "
+                  "nothing lets it fall back to SAM 2. This is the expected limit of learning online at one site "
+                  "and then freezing. ClinSAM-Loop is meant to keep learning where it is used; making a learner "
+                  "hold up on another site is the external-validation objective of Epic 5 (Sprint 3), which sets "
+                  "a target of a Dice drop of at most 5 points on CVC-ClinicDB and PH2. Sprint 1 did not aim to "
+                  "solve it.", align="justify")
     else:
         para(doc, PENDING)
 
@@ -385,6 +409,11 @@ def build() -> Path:
               "and every part is within one point. This confirms that our data pipeline, box prompts, metrics "
               "and learner match the base paper, so later changes can be compared against a trusted baseline.",
          align="justify")
+    para(doc, "**External test.** The learner improves SAM 2 in the domain it learns in, but a U-Net frozen "
+              "after the Kvasir-SEG stream is slightly worse than SAM 2 on CVC-ClinicDB, images from another "
+              "hospital (Section 4.4). We do not hide this: it is the first measurement for Epic 5 (external "
+              "validation, Sprint 3), which is planned to address it, for example by letting alpha fall back to "
+              "SAM 2 when the U-Net is uncertain or by continuing to learn at the new site.", align="justify")
     para(doc, "**Threats to validity.**", after=2)
     bullets(doc, [
         "The correction is the ground-truth mask, a perfect clinician. Real corrections are imperfect; "
@@ -402,13 +431,15 @@ def build() -> Path:
     heading(doc, "6. Conclusion and Actions for Sprint 2")
     para(doc, "Sprint 1 produced a working, tested pipeline and preliminary results for Epics 1 and 2. The "
               "AuxOL reproduction matches the published table, and ClinSAM-Loop improves frozen SAM 2 on the "
-              "Kvasir-SEG stream, most strongly on the images where SAM 2 is weakest. The frozen learner does not "
-              "yet transfer to an unseen dataset. Actions:", align="justify")
+              "Kvasir-SEG stream, most strongly on the images where SAM 2 is weakest. A learner frozen after the "
+              "stream does not yet transfer to images from another hospital; that is Epic 5 work (Sprint 3). "
+              "Actions:", align="justify")
     bullets(doc, [
         "Run the ISIC 2018 val + test stream and the SAM 2 baseline on it (needs about 10 GB of Google Drive "
         "space and a Colab GPU).",
         "Run the demo (app/demo.py) on the real data for the review.",
-        "Study the external drop: alpha reset or uncertainty-gated fusion on a new domain.",
+        "Plan the external-validation work of Epic 5 (Sprint 3) from the CVC-ClinicDB result: alpha falling "
+        "back to SAM 2 under uncertainty, or continued learning at the new site.",
         "Use the images that got worse (Table 5) as the first test set for confidence-aware selection (Epic 3).",
         "Explain the SAM-H Hausdorff difference from Table I on Kvasir.",
         "Ablation with the paper-text settings (learner: auxol_paper).",

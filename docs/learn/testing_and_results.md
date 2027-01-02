@@ -25,7 +25,7 @@ Nobody types the "Actual Output" or "Status" columns. `make_test_cases.py` fills
 ## The result analysis, step by step
 1. **Fair baseline.** We compare against *SAM 2 cut to its boxes*, because that is exactly what our system outputs at alpha = 1. Any gain is then due to learning, not to the cropping.
 2. **Mean ± std over 3 stream orders.** This shows the result doesn't depend on which images come first (std 0.0007).
-3. **Per image.** We count the images that improved and the images that got worse. We also add:
+3. **Per image.** We count the images that improved and the images that got worse. Each image gets **one** gain, averaged over the 3 orders. If we pooled the orders, every image would count 3 times, and the test would look stronger than it is. We also add:
    - a **bootstrap 95% confidence interval**: resample the 1,000 gains 10,000 times and see where the mean falls;
    - a **Wilcoxon signed-rank test**: a paired test that doesn't assume the gains are normally distributed.
 4. **By difficulty.** The gain is biggest where SAM 2 is weakest. That's partly a ceiling effect: an image already at 0.97 can't gain much. So we call it indicative.
@@ -45,7 +45,7 @@ python docs/review1/tools/make_result_analysis.py
 
 ## Panel questions
 1. **Why compare with "SAM 2 cut to boxes" and not plain SAM 2?** Our output at alpha = 1 *is* SAM 2 cut to boxes. Comparing with it isolates the effect of online learning. Against plain SAM 2 the gain would look slightly bigger, and that wouldn't be fair.
-2. **How do you know a gain of 0.0092 isn't noise?** It's positive in all 3 stream orders. The 95% confidence interval of the per-image gain stays above zero in each order, and the paired Wilcoxon test gives p far below 0.001.
-3. **Why did the external test get worse?** Our hypothesis, to test in Sprint 2: alpha is frozen at a low value, so the output trusts a U-Net that has only seen Kvasir-SEG. CVC-ClinicDB looks different. Sprint 2 will try letting alpha move back towards SAM 2 when the U-Net is unsure.
+2. **How do you know a gain of 0.0092 isn't noise?** It's positive in all 3 stream orders. We give each image one gain, averaged over the 3 orders, so no image counts twice. On those 1,000 values the 95% confidence interval is +0.0081 to +0.0103, above zero, and the paired Wilcoxon test gives p far below 0.001.
+3. **Why did the external test get worse?** The U-Net learned only from Kvasir-SEG (a hospital in Norway), then we froze it and applied it to CVC-ClinicDB (a hospital in Barcelona). Alpha is frozen at a low value, so the output leans on that U-Net, and nothing lets it fall back to SAM 2 on unfamiliar images. The drop is small (−0.0057 Dice) but real, and we report it. Making the learner hold up at another site is the external-validation objective of Epic 5, in Sprint 3.
 4. **Did you change the official AuxOL code?** Only two lines, in `metric.py`. `np.reshape(x, newshape=...)` became `np.reshape(x, ...)` because NumPy 2 removed that keyword. The result is the same, and the diff is saved as `patch.txt`.
 5. **Why are some tests skipped?** Two tests need torchvision and Gradio, which are installed on Colab, not on the laptop. Everything else (86 tests) passes on the CPU.

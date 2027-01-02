@@ -261,14 +261,18 @@ def chk_significance():
     s = jload(RES / "analysis" / "summary.json")
     if not s or "clinsam_sam2/kvasir" not in s["streams"]:
         return NOTRUN, "results/analysis/summary.json not found (run scripts/analyse_results.py)."
-    out = []
+    mo = s.get("mean_over_orders", {}).get("clinsam_sam2/kvasir")
+    if not mo:
+        return NOTRUN, "No order-averaged statistics in results/analysis/summary.json."
+    lo, hi = mo["gain_ci95"]
+    out = [f"One value per image (gain averaged over the 3 orders, n = {mo['n_images']}): improved "
+           f"{mo['improved']}, unchanged {mo['unchanged']}, worse {mo['worse']}; mean gain {mo['mean_gain']:+.4f} "
+           f"(95% CI {lo:+.4f} to {hi:+.4f}); Wilcoxon p = {mo['wilcoxon_p']:.1e}.",
+           "Check within each order:"]
     for seed, v in s["streams"]["clinsam_sam2/kvasir"].items():
-        lo, hi = v["gain_ci95"]
-        out.append(f"{seed}: improved {v['improved']}, unchanged {v['unchanged']}, worse {v['worse']} of "
-                   f"{v['n_images']}; mean gain {v['mean_gain']:+.4f} (95% CI {lo:+.4f} to {hi:+.4f}); "
-                   f"Wilcoxon p = {v['wilcoxon_p']:.1e}")
-    ok = all(v["gain_ci95"][0] > 0 for v in s["streams"]["clinsam_sam2/kvasir"].values())
-    return (PASS if ok else FAIL), "\n".join(out)
+        a, b = v["gain_ci95"]
+        out.append(f"{seed}: mean gain {v['mean_gain']:+.4f} (95% CI {a:+.4f} to {b:+.4f})")
+    return (PASS if lo > 0 else FAIL), "\n".join(out)
 
 
 def chk_external():
@@ -282,6 +286,13 @@ def chk_external():
                    f"{f4(v['ours_dice']['std'])} (per order: "
                    + ", ".join(f4(x) for x in v["ours_dice"]["per_seed"]) + ").")
         out.append(f"Difference vs SAM 2 in boxes: {v['ours_dice']['mean'] - v['sambox_dice']['mean']:+.4f}.")
+    a = jload(RES / "analysis" / "summary.json") or {}
+    mo = next(iter(a.get("external_mean_over_orders", {}).values()), None)
+    if mo:
+        out.append(f"Per image, averaged over orders: {mo['mean_gain']:+.4f} (95% CI {mo['gain_ci95'][0]:+.4f} to "
+                   f"{mo['gain_ci95'][1]:+.4f}); {mo['worse']} of 62 images worse.")
+    out.append("CVC-ClinicDB comes from another hospital; the U-Net learned only from Kvasir-SEG and is frozen. "
+               "Making the learner hold up on another site is Epic 5 (Sprint 3).")
     return NOTE, "\n".join(out)
 
 
@@ -452,7 +463,8 @@ CASES = [
      "3 stream orders; mean ± std; gain measured against SAM 2 cut to its boxes.", chk_stream),
     ("TC-29", "Prequential protocol", "US2.4", "The gain is not chance",
      "python scripts/analyse_results.py\nOpen results/analysis/summary.json.",
-     "95% confidence interval of the per-image gain above 0 in every stream order.", chk_significance),
+     "With one value per image (its gain averaged over the 3 orders, so no image counts twice), the 95% "
+     "confidence interval of the mean gain is above 0.", chk_significance),
     ("TC-30", "External test", "US2.5", "Frozen evaluation changes nothing",
      [A, "test_frozen_evaluation_changes_nothing"],
      "External evaluation makes no update and keeps alpha fixed.", None),
